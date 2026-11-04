@@ -1,4 +1,4 @@
-# Desafio Docker: Meteora Backend
+# Desafio 1 (Docker): Meteora Backend
 
 Laboratório da **Fase-2 (Escalabilidade e Conteinerização)** do curso **FIAP-6DCLT - DevOps e Arquitetura Cloud**.
 Containeriza a API **Meteora Backend** (NestJS + Prisma + PostgreSQL) com **Docker** e **Docker Compose**, em dois ambientes separados:
@@ -17,7 +17,7 @@ Os dois ambientes rodam **ao mesmo tempo**, sem conflito (nomes de projeto, cont
 ## O que há aqui
 
 ```
-Desafio-Docker-Meteora-Backend/
+Desafio-1-Docker-Meteora-Backend/
 ├── README.md
 ├── infra/
 │   ├── Dockerfile                 # multi-stage: base, deps, build, tools, prod-deps, runner
