@@ -1,0 +1,42 @@
+# CI do repositório FIAP-6DCLT - DevOps e Arquitetura Cloud
+# - ShellCheck em todos os scripts .sh (bloqueia erros; avisos aparecem no log)
+# - Teste de ponta a ponta do microservices-async-demo (Fase-1, Desafio 3)
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    name: ShellCheck dos scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Avisos (informativo, não bloqueia)
+        run: |
+          find . -name '*.sh' -not -path './.git/*' -print0 \
+            | xargs -0 shellcheck --severity=warning --format=gcc || true
+
+      - name: Erros (bloqueia o pipeline)
+        run: |
+          find . -name '*.sh' -not -path './.git/*' -print0 \
+            | xargs -0 shellcheck --severity=error
+
+  microsservicos:
+    name: Fluxo assíncrono (ServiceOrder + ServicePayment + RabbitMQ)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Teste de ponta a ponta com Docker Compose
+        run: |
+          bash .github/scripts/teste-fluxo-microsservicos.sh \
+            "Fase-1 (Cultura DevOps, Cloud e Arquiteturas)/Desafios/Desafio-3-Arquitetura-Aplicacoes/microservices-async-demo"
