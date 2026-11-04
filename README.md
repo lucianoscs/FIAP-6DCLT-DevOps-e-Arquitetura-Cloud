@@ -5,20 +5,23 @@ Cada fase possui as pastas **Desafios** (atividades de laboratório) e **TechCha
 
 | Fase | Desafios | Tech Challenge |
 |---|---|---|
-| [Fase-1 (CULTURA DEVOPS, CLOUD E ARQUITETURAS)](<Fase-1 (CULTURA DEVOPS, CLOUD E ARQUITETURAS)/>) | [Desafios](<Fase-1 (CULTURA DEVOPS, CLOUD E ARQUITETURAS)/Desafios/>) | [TechChallenge](<Fase-1 (CULTURA DEVOPS, CLOUD E ARQUITETURAS)/TechChallenge/>) |
-| [Fase-2 (ESCALABILIDADE E CONTEINERIZAÇÃO)](<Fase-2 (ESCALABILIDADE E CONTEINERIZAÇÃO)/>) | [Desafios](<Fase-2 (ESCALABILIDADE E CONTEINERIZAÇÃO)/Desafios/>) | [TechChallenge](<Fase-2 (ESCALABILIDADE E CONTEINERIZAÇÃO)/TechChallenge/>) |
-| [Fase-3 (AUTOMAÇÃO E SEGURANÇA NA CLOUD)](<Fase-3 (AUTOMAÇÃO E SEGURANÇA NA CLOUD)/>) | [Desafios](<Fase-3 (AUTOMAÇÃO E SEGURANÇA NA CLOUD)/Desafios/>) | [TechChallenge](<Fase-3 (AUTOMAÇÃO E SEGURANÇA NA CLOUD)/TechChallenge/>) |
-| [Fase-4 (OBSERVABILIDADE E MONITORAMENTO)](<Fase-4 (OBSERVABILIDADE E MONITORAMENTO)/>) | [Desafios](<Fase-4 (OBSERVABILIDADE E MONITORAMENTO)/Desafios/>) | [TechChallenge](<Fase-4 (OBSERVABILIDADE E MONITORAMENTO)/TechChallenge/>) |
-| [Fase-5 (MULTICLOUD, CUSTOS E IA)](<Fase-5 (MULTICLOUD, CUSTOS E IA)/>) | [Desafios](<Fase-5 (MULTICLOUD, CUSTOS E IA)/Desafios/>) | [TechChallenge](<Fase-5 (MULTICLOUD, CUSTOS E IA)/TechChallenge/>) |
+| [Fase-1 (Cultura DevOps, Cloud e Arquiteturas)](<Fase-1 (Cultura DevOps, Cloud e Arquiteturas)/>) | [Desafios](<Fase-1 (Cultura DevOps, Cloud e Arquiteturas)/Desafios/>) | [TechChallenge](<Fase-1 (Cultura DevOps, Cloud e Arquiteturas)/TechChallenge/>) |
+| [Fase-2 (Escalabilidade e Conteinerização)](<Fase-2 (Escalabilidade e Conteinerização)/>) | [Desafios](<Fase-2 (Escalabilidade e Conteinerização)/Desafios/>) | [TechChallenge](<Fase-2 (Escalabilidade e Conteinerização)/TechChallenge/>) |
+| [Fase-3 (Automação e Segurança na Cloud)](<Fase-3 (Automação e Segurança na Cloud)/>) | [Desafios](<Fase-3 (Automação e Segurança na Cloud)/Desafios/>) | [TechChallenge](<Fase-3 (Automação e Segurança na Cloud)/TechChallenge/>) |
+| [Fase-4 (Observabilidade e Monitoramento)](<Fase-4 (Observabilidade e Monitoramento)/>) | [Desafios](<Fase-4 (Observabilidade e Monitoramento)/Desafios/>) | [TechChallenge](<Fase-4 (Observabilidade e Monitoramento)/TechChallenge/>) |
+| [Fase-5 (Multicloud, Custos e IA)](<Fase-5 (Multicloud, Custos e IA)/>) | [Desafios](<Fase-5 (Multicloud, Custos e IA)/Desafios/>) | [TechChallenge](<Fase-5 (Multicloud, Custos e IA)/TechChallenge/>) |
 
 ## Conteúdo publicado
 
 | Fase | Item | Descrição |
 |---|---|---|
-| Fase-2 | [Desafio-Docker-Meteora-Backend](<Fase-2 (ESCALABILIDADE E CONTEINERIZAÇÃO)/Desafios/Desafio-Docker-Meteora-Backend/>) | Docker, Docker Compose e Dockerfile multi-stage para a API Meteora (NestJS, Prisma e PostgreSQL), com ambientes lab e prod separados. |
+| Fase-1 | [Desafio-1-Cultura-DevOps-TechNova](<Fase-1 (Cultura DevOps, Cloud e Arquiteturas)/Desafios/Desafio-1-Cultura-DevOps-TechNova/>) | Plano estratégico de implantação da cultura DevOps em uma fintech fictícia: diagnóstico, objetivos, plano de ações, ferramentas, governança e métricas DORA. |
+| Fase-1 | [Desafio-4-AWS-CloudAWSPizza](<Fase-1 (Cultura DevOps, Cloud e Arquiteturas)/Desafios/Desafio-4-AWS-CloudAWSPizza/>) | Migração do sistema de pedidos de uma pizzaria para a AWS (Learner Lab): VPC, EC2, RDS MySQL privado, S3, IAM, Lambda e alarmes no CloudWatch, pelo Console. |
+| Fase-2 | [Desafio-1-Docker-Meteora-Backend](<Fase-2 (Escalabilidade e Conteinerização)/Desafios/Desafio-1-Docker-Meteora-Backend/>) | Docker, Docker Compose e Dockerfile multi-stage para a API Meteora (NestJS, Prisma e PostgreSQL), com ambientes lab e prod separados. |
 
 ## Como navegar
 
 1. Abra a fase desejada e a pasta **Desafios** ou **TechChallenge**.
-2. Cada desafio tem um **README.md**, a pasta **infra/** (arquivos executáveis) e a pasta **docs/** (guia em PDF).
-3. Não há segredos neste repositório: os valores de exemplo são de laboratório. Veja o **.gitignore**.
+2. Os desafios são numerados na ordem da fase (`Desafio-<n>-<tema>`): a Fase-1 tem 4 desafios, a Fase-2 tem 5 e as Fases 3, 4 e 5 têm 4 cada; todas têm 1 Tech Challenge.
+3. Cada desafio tem um **README.md**, a pasta **infra/** (arquivos executáveis) e a pasta **docs/** (guia em PDF).
+4. Não há segredos neste repositório: os valores de exemplo são de laboratório. Veja o **.gitignore**.
