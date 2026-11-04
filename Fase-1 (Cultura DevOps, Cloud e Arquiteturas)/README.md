@@ -1,0 +1,8 @@
+# Fase-1 (Cultura DevOps, Cloud e Arquiteturas)
+
+Cultura DevOps, fundamentos de cloud e arquiteturas na AWS. A fase tem **4 desafios** e **1 Tech Challenge**.
+
+| Pasta | Conteúdo |
+|---|---|
+| [Desafios](Desafios/) | Desafios 1 a 4. Publicados: [Desafio-1-Cultura-DevOps-TechNova](Desafios/Desafio-1-Cultura-DevOps-TechNova/) e [Desafio-4-AWS-CloudAWSPizza](Desafios/Desafio-4-AWS-CloudAWSPizza/). |
+| [TechChallenge](TechChallenge/) | Projeto da fase (conteúdo a publicar). |
