@@ -21,3 +21,7 @@ Thumbs.db
 # Credenciais AWS locais e do Learner Lab (NUNCA versionar)
 .aws/
 credentials
+
+# Vagrant: estado local da VM (contem a chave SSH privada) e bancos locais
+.vagrant/
+*.db
