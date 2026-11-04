@@ -1,0 +1,19 @@
+# Segredos e ambientes locais (NUNCA versionar)
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# Backups e dumps de banco
+backup*.sql
+*.dump
+
+# Dependencias, builds e arquivos de sistema/editor
+node_modules/
+dist/
+coverage/
+.DS_Store
+Thumbs.db
+.vscode/

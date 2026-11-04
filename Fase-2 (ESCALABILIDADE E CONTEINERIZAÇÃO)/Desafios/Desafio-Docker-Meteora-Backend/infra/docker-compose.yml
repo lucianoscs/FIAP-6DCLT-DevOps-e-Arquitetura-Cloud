@@ -1,0 +1,103 @@
+# =============================================================
+# AMBIENTE LAB (desenvolvimento local)
+# Projeto Compose: meteora-lab  |  containers: meteora-lab-*
+# Variáveis lidas do arquivo .env (com valores padrão)
+# =============================================================
+name: meteora-lab
+
+x-db-env: &db-env
+  DATABASE_URL: "postgresql://${POSTGRES_USER:-meteora_user}:\
+    ${POSTGRES_PASSWORD:-meteora_password}@postgres:5432/\
+    ${POSTGRES_DB:-meteora_db}?schema=public"
+  DIRECT_URL: "postgresql://${POSTGRES_USER:-meteora_user}:\
+    ${POSTGRES_PASSWORD:-meteora_password}@postgres:5432/\
+    ${POSTGRES_DB:-meteora_db}?schema=public"
+
+services:
+  # ---------- Banco de dados ----------
+  postgres:
+    image: postgres:16-alpine
+    container_name: meteora-lab-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-meteora_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-meteora_password}
+      POSTGRES_DB: ${POSTGRES_DB:-meteora_db}
+    ports:
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    labels:
+      com.meteora.project: "meteora"
+      com.meteora.service: "database"
+      com.meteora.env: "lab"
+    networks:
+      - meteora-net
+
+  # ---------- API NestJS (imagem final enxuta: estágio runner) ----------
+  api:
+    build:
+      context: .
+      target: runner
+    image: meteora-api:1.0-lab
+    container_name: meteora-lab-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *db-env
+      PORT: "3000"
+      # development habilita a página do Apollo Sandbox em /graphql (navegador)
+      NODE_ENV: development
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/graphql?query=%7B__typename%7D',\
+          {headers:{'apollo-require-preflight':'true'}})\
+          .then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    labels:
+      com.meteora.project: "meteora"
+      com.meteora.service: "api"
+      com.meteora.env: "lab"
+    networks:
+      - meteora-net
+
+  # ---------- Ferramentas: migrations e seed (estágio tools) ----------
+  # Não sobe com "docker compose up". Use: docker compose run --rm tools <comando>
+  tools:
+    build:
+      context: .
+      target: tools
+    image: meteora-tools:1.0-lab
+    profiles: ["tools"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *db-env
+    labels:
+      com.meteora.project: "meteora"
+      com.meteora.service: "tools"
+      com.meteora.env: "lab"
+    networks:
+      - meteora-net
+
+volumes:
+  postgres_data:
+
+networks:
+  meteora-net:

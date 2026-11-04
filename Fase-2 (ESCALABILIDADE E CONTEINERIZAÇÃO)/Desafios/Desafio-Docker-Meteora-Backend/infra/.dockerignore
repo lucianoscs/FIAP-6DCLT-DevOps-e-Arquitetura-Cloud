@@ -1,0 +1,16 @@
+node_modules
+dist
+coverage
+.git
+.gitignore
+.env
+.env.*
+secrets
+.vscode
+npm-debug.log
+Dockerfile
+docker-compose.yml
+docker-compose.prod.yml
+.dockerignore
+README.md
+criar-arquivos.ps1

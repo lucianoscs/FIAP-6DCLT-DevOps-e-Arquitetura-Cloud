@@ -1,0 +1,108 @@
+# =============================================================
+# AMBIENTE PROD (teste local) - override do docker-compose.yml
+# Projeto Compose: meteora-prod  |  containers: meteora-prod-*
+# Uso (PowerShell):
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Requer o arquivo secrets/db_password.txt (senha do banco, sem quebra de linha)
+# =============================================================
+name: meteora-prod
+
+# Entrypoint comum: lê a senha do secret e monta DATABASE_URL e DIRECT_URL
+# antes de executar o comando recebido (exec "$@").
+x-secret-entrypoint: &secret-entrypoint
+  - sh
+  - -c
+  - |
+    P=$$(cat /run/secrets/db_password)
+    U="postgresql://$${POSTGRES_USER}:$${P}@postgres:5432"
+    export DATABASE_URL="$${U}/$${POSTGRES_DB}?schema=public"
+    export DIRECT_URL="$${DATABASE_URL}"
+    exec "$$@"
+  - --
+
+services:
+  postgres:
+    container_name: meteora-prod-postgres
+    # não publica a porta do banco no host
+    ports: !reset []
+    environment:
+      # a senha vem de um secret (arquivo), não de variável de ambiente
+      POSTGRES_PASSWORD: !reset null
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    labels:
+      com.meteora.env: "production"
+    networks: !override
+      - backend
+
+  api:
+    image: meteora-api:1.0-prod
+    container_name: meteora-prod-api
+    # porta 3001 no host (a 3000 continua com o lab); dentro do container é 3000
+    ports: !override
+      - "3001:3000"
+    environment: !override
+      NODE_ENV: production
+      PORT: "3000"
+      POSTGRES_USER: ${POSTGRES_USER:-meteora_user}
+      POSTGRES_DB: ${POSTGRES_DB:-meteora_db}
+    entrypoint: *secret-entrypoint
+    command: ["node", "dist/src/main.js"]
+    secrets:
+      - db_password
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    labels:
+      com.meteora.env: "production"
+    networks: !override
+      - frontend
+      - backend
+
+  tools:
+    image: meteora-tools:1.0-prod
+    environment: !override
+      POSTGRES_USER: ${POSTGRES_USER:-meteora_user}
+      POSTGRES_DB: ${POSTGRES_DB:-meteora_db}
+    entrypoint: *secret-entrypoint
+    secrets:
+      - db_password
+    labels:
+      com.meteora.env: "production"
+    networks: !override
+      - backend
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
+
+networks:
+  # rede interna: sem saída para fora e sem acesso a partir do host
+  backend:
+    internal: true
+  # rede da API (porta 3001 publicada para o host)
+  frontend:
