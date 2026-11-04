@@ -17,3 +17,7 @@ coverage/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Credenciais AWS locais e do Learner Lab (NUNCA versionar)
+.aws/
+credentials
