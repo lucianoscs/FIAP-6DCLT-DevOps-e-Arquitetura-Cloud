@@ -1,0 +1,7 @@
+CloudAWSPizza - Comprovante de pedido (EXEMPLO DE LABORATORIO)
+
+Pedido:  1001
+Cliente: Maria Silva
+Sabor:   Margherita
+Valor:   R$ 49,90
+Status:  RECEBIDO

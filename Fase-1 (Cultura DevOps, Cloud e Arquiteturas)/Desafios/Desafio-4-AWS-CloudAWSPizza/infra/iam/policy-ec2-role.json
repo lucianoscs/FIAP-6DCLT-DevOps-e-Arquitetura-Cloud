@@ -1,0 +1,26 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ListarBucket",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::NOME-DO-BUCKET"
+    },
+    {
+      "Sid": "LerEGravarObjetos",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject"],
+      "Resource": [
+        "arn:aws:s3:::NOME-DO-BUCKET/estaticos/*",
+        "arn:aws:s3:::NOME-DO-BUCKET/comprovantes/*"
+      ]
+    },
+    {
+      "Sid": "InvocarLambdaDoPedido",
+      "Effect": "Allow",
+      "Action": "lambda:InvokeFunction",
+      "Resource": "arn:aws:lambda:REGIAO:ID-DA-CONTA:function:NotificaNovoPedido"
+    }
+  ]
+}
