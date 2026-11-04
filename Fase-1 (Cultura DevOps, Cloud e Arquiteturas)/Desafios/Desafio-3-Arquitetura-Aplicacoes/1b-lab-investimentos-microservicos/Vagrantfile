@@ -1,0 +1,47 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "ubuntu/jammy64"
+  config.vm.box_check_update = false
+
+  # Hostname do ambiente da Aula 1 (Sistema de Investimentos - Microservices)
+  config.vm.hostname = "lab-investimentos-microsservicos"
+
+  # Rede Privada Host-Only (IP fixo da VM)
+  config.vm.network "private_network", ip: "192.168.56.86"
+  config.vm.boot_timeout = 600
+
+  # Redirecionamento de Portas (Host -> Guest)
+  # Conforme README.md / GUIA-EXECUCAO.md de aula1/sistema-investimentos/microservices
+  config.vm.network "forwarded_port", guest: 3000, host: 3000, auto_correct: true # API Gateway
+  config.vm.network "forwarded_port", guest: 3001, host: 3001, auto_correct: true # identity-service
+  config.vm.network "forwarded_port", guest: 3002, host: 3002, auto_correct: true # asset-service
+  config.vm.network "forwarded_port", guest: 3003, host: 3003, auto_correct: true # portfolio-service
+  config.vm.network "forwarded_port", guest: 3004, host: 3004, auto_correct: true # transaction-service
+  config.vm.network "forwarded_port", guest: 3005, host: 3005, auto_correct: true # financial-service
+
+  config.vm.provision "shell", inline: <<-SHELL
+      # Configura Fuso Horário de São Paulo
+      timedatectl set-timezone America/Sao_Paulo
+
+      # Configura Idioma em Português do Brasil
+      apt-get update -y
+      apt-get install -y language-pack-pt
+      update-locale LANG=pt_BR.UTF-8 LC_ALL=pt_BR.UTF-8
+    SHELL
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.name = "vm-lab-investimentos-microsservicos"
+    # Memória maior que no lab de aula4, pois aqui sobem 6 containers Docker
+    # (Gateway + 5 microsserviços) via Docker Compose.
+    vb.memory = "6144"
+    vb.cpus = 2
+
+    vb.customize ["modifyvm", :id, "--nictype1", "virtio"]
+    vb.customize ["modifyvm", :id, "--nictype2", "virtio"]
+  end
+
+  # Execução do script shell de provisionamento
+  config.vm.provision "shell", path: "provision.sh"
+end

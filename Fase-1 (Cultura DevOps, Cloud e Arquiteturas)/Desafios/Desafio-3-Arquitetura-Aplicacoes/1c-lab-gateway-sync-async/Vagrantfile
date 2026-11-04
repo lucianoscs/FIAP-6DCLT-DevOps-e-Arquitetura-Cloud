@@ -1,0 +1,68 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "ubuntu/jammy64"
+  config.vm.box_check_update = false
+
+  # Hostname do ambiente (Aula 4 - API Gateway + Comunicação Síncrona + Assíncrona)
+  config.vm.hostname = "lab-gateway-sync-async"
+
+  # Rede Privada Host-Only (IP fixo da VM)
+  config.vm.network "private_network", ip: "192.168.56.88"
+
+  config.vm.boot_timeout = 600
+
+  # ---------------------------------------------------------------------
+  # Redirecionamento de Portas (Host -> Guest)
+  # ---------------------------------------------------------------------
+
+  # Laboratório 3 - API Gateway com Microsserviços (aula4/api-gateway)
+  # Porta do Gateway (ponto único de entrada) - gateway.js
+  config.vm.network "forwarded_port", guest: 8080, host: 8080, auto_correct: true
+  # Portas dos microsserviços internos (uso apenas para depuração direta;
+  # o acesso "oficial" da aplicação é sempre via Gateway na 8080)
+  # CORRIGIDO: o README oficial usa 6001-6003 para os microsserviços
+  # (o comentário "porta 3001/3002/3003" na árvore de arquivos do próprio
+  # repositório está desatualizado em relação à seção de Arquitetura/aos
+  # cabeçalhos de cada microsserviço, que usam 6001-6003).
+  config.vm.network "forwarded_port", guest: 6001, host: 6001, auto_correct: true # ms-usuarios
+  config.vm.network "forwarded_port", guest: 6002, host: 6002, auto_correct: true # ms-produtos
+  config.vm.network "forwarded_port", guest: 6003, host: 6003, auto_correct: true # ms-pedidos
+
+  # Laboratório 4 - Comunicação Síncrona (aula4/comunicacao-sync)
+  # servidor.js expõe uma API REST na porta 5003
+  config.vm.network "forwarded_port", guest: 5003, host: 5003, auto_correct: true
+
+  # Laboratório 5 - Comunicação Assíncrona (aula4/comunicacao-async)
+  # RabbitMQ: 5672 (protocolo AMQP, usado pelos producers/consumers) e
+  # 15672 (painel de administração web do RabbitMQ - management plugin)
+  config.vm.network "forwarded_port", guest: 5672, host: 5672, auto_correct: true
+  config.vm.network "forwarded_port", guest: 15672, host: 15672, auto_correct: true
+
+  # Ajustes de idioma e fuso horário da VM
+  config.vm.provision "shell", inline: <<-SHELL
+      # Configura Fuso Horário de São Paulo
+      timedatectl set-timezone America/Sao_Paulo
+
+      # Configura Idioma em Português do Brasil
+      apt-get update -y
+      apt-get install -y language-pack-pt
+      update-locale LANG=pt_BR.UTF-8 LC_ALL=pt_BR.UTF-8
+    SHELL
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.name = "vm-lab-gateway-sync-async"
+    # 4096 MB é suficiente para os processos Node.js (PM2) + 1 container
+    # Docker (RabbitMQ). Se notar lentidão com os 3 laboratórios rodando
+    # juntos, considere subir para 6144.
+    vb.memory = "4096"
+    vb.cpus = 2
+
+    vb.customize ["modifyvm", :id, "--nictype1", "virtio"]
+    vb.customize ["modifyvm", :id, "--nictype2", "virtio"]
+  end
+
+  # Execução do script shell de provisionamento
+  config.vm.provision "shell", path: "provision.sh"
+end

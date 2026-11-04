@@ -1,0 +1,58 @@
+# microservices-async-demo: ServiceOrder + ServicePayment comunicando-se via RabbitMQ.
+# Subir:   docker compose up -d --build
+# Derrubar: docker compose down        (com -v apaga também os bancos e as filas)
+#
+# Usuário/senha do RabbitMQ são de LABORATÓRIO (demo/demo). Para trocar, crie um .env
+# com RABBITMQ_USER e RABBITMQ_PASS (veja .env.example).
+name: microservices-async-demo
+
+services:
+  rabbitmq:
+    image: rabbitmq:4.1-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-demo}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-demo}
+    ports:
+      - "15672:15672" # painel web (o AMQP 5672 fica só na rede interna)
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  service-order:
+    build: ./service-order
+    environment:
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-demo}:${RABBITMQ_PASS:-demo}@rabbitmq:5672
+    ports:
+      - "3001:3001"
+    volumes:
+      - orders-data:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  service-payment:
+    build: ./service-payment
+    environment:
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-demo}:${RABBITMQ_PASS:-demo}@rabbitmq:5672
+      LIMITE_APROVACAO: "1000"        # acima deste valor o pagamento é recusado
+      ATRASO_PROCESSAMENTO_MS: "2000" # simula o tempo de um gateway de pagamento
+    ports:
+      - "3002:3002"
+    volumes:
+      - payments-data:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  rabbitmq-data:
+  orders-data:
+  payments-data:

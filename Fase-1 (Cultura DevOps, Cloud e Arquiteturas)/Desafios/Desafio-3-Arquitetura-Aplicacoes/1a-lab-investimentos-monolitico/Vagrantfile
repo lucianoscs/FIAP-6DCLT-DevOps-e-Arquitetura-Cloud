@@ -1,0 +1,64 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+Vagrant.configure("2") do |config|
+  # Imagem base: Ubuntu 22.04 LTS (Jammy Jellyfish)
+  config.vm.box = "ubuntu/jammy64"
+
+  # Evita que o Vagrant confira atualização do box a cada "vagrant up"
+  # (sobe mais rápido e não depende de acesso à internet para essa checagem)
+  config.vm.box_check_update = false
+
+  # Nome de host da VM
+  config.vm.hostname = "lab-investimentos-mo"
+
+  # Rede Privada (IP Fixo Host-Only)
+  config.vm.network "private_network", ip: "192.168.56.75"
+
+  # Aumenta o tempo limite de boot via SSH
+  config.vm.boot_timeout = 600
+
+  # Redirecionamento de Portas (Host -> Guest)
+  # AJUSTE: comentários corrigidos conforme uso real confirmado nos testes de
+  # validação (ver Guia de Validação do Ambiente Monolítico, Passos 11-13) —
+  # o Adminer respondeu na 8080 e a aplicação web na 3000, e não o contrário.
+
+  # Porta da Aplicação Web / API (Sistema de Investimentos)
+  config.vm.network "forwarded_port", guest: 3000, host: 3000, auto_correct: true
+
+  # Porta do Adminer (interface de administração do PostgreSQL)
+  config.vm.network "forwarded_port", guest: 8080, host: 8080, auto_correct: true
+
+  # Porta do Banco de Dados PostgreSQL (acesso direto opcional, ex.: psql/DBeaver)
+  config.vm.network "forwarded_port", guest: 5432, host: 5432, auto_correct: true
+
+  config.vm.provision "shell", inline: <<-SHELL
+      # Configura Fuso Horário de São Paulo
+      timedatectl set-timezone America/Sao_Paulo
+
+      # Configura Idioma em Português do Brasil
+      apt-get update -y
+      apt-get install -y language-pack-pt
+      update-locale LANG=pt_BR.UTF-8 LC_ALL=pt_BR.UTF-8
+    SHELL
+
+  # Configuração de Recursos do VirtualBox
+  config.vm.provider "virtualbox" do |vb|
+    vb.name = "vm-lab-investimentos-monolitico"
+
+    # 2048MB estava no limite para rodar Docker + Postgres + build do Node
+    # ao mesmo tempo (risco de OOM/swap durante "npm install" e execução dos serviços).
+    vb.memory = "4096"
+    vb.cpus = 2
+
+    # FIX: Ajusta o tipo de driver virtio para a interface NAT (1) e Host-Only (2)
+    vb.customize ["modifyvm", :id, "--nictype1", "virtio"]
+    vb.customize ["modifyvm", :id, "--nictype2", "virtio"]
+
+    # FIX 2: Mostra a tela do VirtualBox para você acompanhar a inicialização
+    #vb.gui = true
+  end
+
+  # Execução do Script Shell de Provisionamento
+  config.vm.provision "shell", path: "provision.sh"
+end

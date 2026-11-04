@@ -1,0 +1,16 @@
+{
+  "name": "service-order",
+  "version": "1.0.0",
+  "description": "Cria e lista pedidos e publica o evento pedido.criado (microservices-async-demo)",
+  "main": "src/app.js",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/app.js"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.5",
+    "express": "^5.1.0"
+  }
+}
