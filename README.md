@@ -1,5 +1,8 @@
 # FIAP-6DCLT - DevOps e Arquitetura Cloud
 
+[![CI](https://github.com/lucianoscs/FIAP-6DCLT-DevOps-e-Arquitetura-Cloud/actions/workflows/ci.yml/badge.svg)](https://github.com/lucianoscs/FIAP-6DCLT-DevOps-e-Arquitetura-Cloud/actions/workflows/ci.yml)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
+
 Repositório de estudos e entregas da pós-graduação **FIAP-6DCLT - DevOps e Arquitetura Cloud**, organizado por fases.
 Cada fase possui as pastas **Desafios** (atividades de laboratório) e **TechChallenge** (projeto da fase).
 
@@ -28,3 +31,20 @@ Cada fase possui as pastas **Desafios** (atividades de laboratório) e **TechCha
 2. Os desafios são numerados na ordem da fase (`Desafio-<n>-<tema>`): a Fase-1 tem 4 desafios, a Fase-2 tem 5 e as Fases 3, 4 e 5 têm 4 cada; todas têm 1 Tech Challenge.
 3. Cada desafio tem um **README.md**, a pasta **infra/** (arquivos executáveis) e a pasta **docs/** (guia em PDF).
 4. Não há segredos neste repositório: os valores de exemplo são de laboratório. Veja o **.gitignore**.
+
+## Integração contínua
+
+A cada push, o [GitHub Actions](.github/workflows/ci.yml) executa:
+
+- **ShellCheck** em todos os scripts `.sh` (provisionamento dos labs e comandos da EC2);
+- **Teste de ponta a ponta** do [microservices-async-demo](<Fase-1 (Cultura DevOps, Cloud e Arquiteturas)/Desafios/Desafio-3-Arquitetura-Aplicacoes/microservices-async-demo/>): sobe RabbitMQ, ServiceOrder e ServicePayment com Docker Compose e confere pedidos pagos, recusados, validação (400) e recurso inexistente (404).
+
+O mesmo teste roda localmente com Docker:
+
+```bash
+bash .github/scripts/teste-fluxo-microsservicos.sh "Fase-1 (Cultura DevOps, Cloud e Arquiteturas)/Desafios/Desafio-3-Arquitetura-Aplicacoes/microservices-async-demo"
+```
+
+## Licença
+
+Código e documentação de autoria própria sob a licença [MIT](LICENSE). Os enunciados e o código das aplicações usadas nos labs pertencem à FIAP e aos autores originais, citados em cada desafio, e não são redistribuídos aqui.
