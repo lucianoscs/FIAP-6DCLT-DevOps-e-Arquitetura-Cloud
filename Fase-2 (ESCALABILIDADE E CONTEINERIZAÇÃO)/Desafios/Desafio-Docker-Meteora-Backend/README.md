@@ -27,8 +27,7 @@ Desafio-Docker-Meteora-Backend/
 │   ├── .dockerignore
 │   └── .env.example
 └── docs/
-    ├── Desafio_Docker_Meteora_Backend.pdf   # guia passo a passo completo (lab, prod, testes, checklist)
-    └── Publicacao_GitHub_FIAP-6DCLT.pdf     # como publicar este laboratório no GitHub
+    └── Desafio_Docker_Meteora_Backend.pdf   # guia passo a passo completo (lab, prod, testes, checklist)
 ```
 
 > Este repositório **não** contém o código-fonte da API. O projeto de origem é

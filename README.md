@@ -20,5 +20,5 @@ Cada fase possui as pastas **Desafios** (atividades de laboratório) e **TechCha
 ## Como navegar
 
 1. Abra a fase desejada e a pasta **Desafios** ou **TechChallenge**.
-2. Cada desafio tem um **README.md**, a pasta **infra/** (arquivos executáveis) e a pasta **docs/** (guias em PDF).
+2. Cada desafio tem um **README.md**, a pasta **infra/** (arquivos executáveis) e a pasta **docs/** (guia em PDF).
 3. Não há segredos neste repositório: os valores de exemplo são de laboratório. Veja o **.gitignore**.
