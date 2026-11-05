@@ -10,7 +10,7 @@ O **ToggleMaster** é uma plataforma de *feature flags* da empresa fictícia Dev
 |---|---|
 | Vídeo de demonstração | [YouTube](https://www.youtube.com/watch?v=xE9p_n9Ksns) |
 | Relatório de entrega revisado (participantes, análise do monolito, 12 fatores, arquitetura, custos, deploy) | [docs/ENTREGA.pdf](docs/ENTREGA.pdf) |
-| Diagrama de arquitetura | [imagem](docs/Diagrama.png) · [editável no diagrams.net](<https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Flucianoscs%2FFIAP-6DCLT-DevOps-e-Arquitetura-Cloud%2Fmain%2FFase-1%2520(Cultura%2520DevOps%252C%2520Cloud%2520e%2520Arquiteturas)%2FTechChallenge%2FTechChallenge-ToggleMaster%2Fdocs%2Farquitetura-aws-togglemaster.drawio>) · [arquivo .drawio](docs/arquitetura-aws-togglemaster.drawio) |
+| Diagrama de arquitetura | [imagem](docs/Diagrama.png) · [editável no diagrams.net](<https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Flucianoscs%2FFIAP-6DCLT-DevOps-e-Arquitetura-Cloud%2Fmain%2FFase-1%2520(Cultura%2520DevOps%252C%2520Cloud%2520e%2520Arquiteturas)%2FTechChallenge%2FTechChallenge-ToggleMaster%2Fdocs%2Farquitetura-aws-togglemaster.drawio>) · [baixar .drawio](docs/arquitetura-aws-togglemaster.drawio?raw=true) |
 | Estimativa de custos (AWS Pricing Calculator): **US$ 26,82/mês** | [calculadora](https://calculator.aws/#/estimate?id=da581e087bc91962f325f39ba79873f046ad0e2d) · [export em PDF](docs/AWScalculator.pdf) · relatório, seção 3.5 |
 | Repositório original do grupo | [LucasTrombiniBatista/ToggleMaster-Tech-Challenge](https://github.com/LucasTrombiniBatista/ToggleMaster-Tech-Challenge) |
 | Lab de execução local (Vagrant + Docker Compose) | [lab-local/](lab-local/) |
