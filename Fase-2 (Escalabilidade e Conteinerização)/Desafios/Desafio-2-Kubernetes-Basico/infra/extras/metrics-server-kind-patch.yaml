@@ -1,0 +1,8 @@
+# OPCIONAL (passo K6.1 do guia): ajuste do metrics-server para o KIND.
+# Os kubelets do KIND usam certificados autoassinados; sem esta flag o
+# metrics-server não consegue coletar as métricas dos nós.
+# Uso:
+#   kubectl -n kube-system patch deployment metrics-server --type=json --patch-file extras\metrics-server-kind-patch.yaml
+- op: add
+  path: /spec/template/spec/containers/0/args/-
+  value: --kubelet-insecure-tls

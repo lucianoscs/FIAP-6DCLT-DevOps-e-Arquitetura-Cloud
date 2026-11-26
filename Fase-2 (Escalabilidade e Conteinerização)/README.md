@@ -4,5 +4,5 @@ Laboratórios de conteinerização da FIAP-6DCLT - DevOps e Arquitetura Cloud: D
 
 | Pasta | Conteúdo |
 |---|---|
-| [Desafios](Desafios/) | Desafios 1 a 5. Publicado: [Desafio-1-Docker-Meteora-Backend](Desafios/Desafio-1-Docker-Meteora-Backend/). |
+| [Desafios](Desafios/) | Desafios 1 a 5. Publicados: [Desafio-1-Docker-Meteora-Backend](Desafios/Desafio-1-Docker-Meteora-Backend/) e [Desafio-2-Kubernetes-Basico](Desafios/Desafio-2-Kubernetes-Basico/). Guias em PDF e HTML com 📋 Copiar. |
 | [TechChallenge](TechChallenge/) | Projeto da fase (conteúdo a publicar). |

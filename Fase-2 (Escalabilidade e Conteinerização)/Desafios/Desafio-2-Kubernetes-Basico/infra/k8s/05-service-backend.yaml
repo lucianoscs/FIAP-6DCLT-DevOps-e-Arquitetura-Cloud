@@ -1,0 +1,19 @@
+# Service interno (ClusterIP) do backend.
+# Acessível só de dentro do cluster pelo DNS:
+#   backend  |  backend.desafio2  |  backend.desafio2.svc.cluster.local
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: desafio2
+  labels:
+    app.kubernetes.io/name: backend
+    app.kubernetes.io/part-of: desafio2
+spec:
+  type: ClusterIP
+  selector:
+    app: backend
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis

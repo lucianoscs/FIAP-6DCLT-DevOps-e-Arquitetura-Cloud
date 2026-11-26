@@ -1,0 +1,95 @@
+# Deployment do frontend: NGINX com 3 réplicas, index.html vindo do ConfigMap,
+# probes, requests/limits e réplicas espalhadas entre os nós.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: desafio2
+  labels:
+    app: frontend
+    app.kubernetes.io/name: frontend
+    app.kubernetes.io/component: web
+    app.kubernetes.io/part-of: desafio2
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: frontend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0         # nunca fica com menos de 3 pods prontos durante a atualização
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: frontend
+        app.kubernetes.io/name: frontend
+        app.kubernetes.io/component: web
+        app.kubernetes.io/part-of: desafio2
+    spec:
+      # Distribui as réplicas entre os nós (worker 1 e worker 2)
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: frontend
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - name: http
+              containerPort: 80
+          env:
+            # Endereço do backend pelo DNS nativo do Kubernetes
+            - name: BACKEND_HOST
+              value: backend.desafio2.svc.cluster.local
+            - name: BACKEND_PORT
+              value: "6379"
+            # Mesma senha do Secret, injetada como variável de ambiente
+            - name: BACKEND_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: backend-secret
+                  key: REDIS_PASSWORD
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          # Pronto para receber tráfego? (sai do Service enquanto falhar)
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          # Está vivo? (o kubelet reinicia o container após 3 falhas)
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          volumeMounts:
+            - name: html
+              mountPath: /usr/share/nginx/html
+              readOnly: true
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d
+              readOnly: true
+      volumes:
+        - name: html
+          configMap:
+            name: frontend-html
+        - name: nginx-conf
+          configMap:
+            name: frontend-nginx-conf

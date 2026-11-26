@@ -1,0 +1,15 @@
+# PodDisruptionBudget: em manutenções voluntárias (kubectl drain de um nó),
+# o Kubernetes mantém pelo menos 2 pods do frontend disponíveis.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: frontend
+  namespace: desafio2
+  labels:
+    app.kubernetes.io/name: frontend
+    app.kubernetes.io/part-of: desafio2
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: frontend

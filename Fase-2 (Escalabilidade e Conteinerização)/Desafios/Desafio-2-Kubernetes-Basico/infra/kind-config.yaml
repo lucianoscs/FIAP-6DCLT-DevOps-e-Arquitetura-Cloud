@@ -1,0 +1,32 @@
+# =============================================================
+# kind-config.yaml - cluster local do Desafio 2 (KIND)
+# 1 control-plane + 2 workers, cada nó é um container Docker.
+#
+# Criar:   kind create cluster --config kind-config.yaml
+# Remover: kind delete cluster --name desafio2
+# =============================================================
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: desafio2
+nodes:
+  - role: control-plane
+    # Rótulo usado pelo NGINX Ingress Controller do KIND (opcional, Parte E do guia)
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    extraPortMappings:
+      # NodePort do frontend (30080) -> http://localhost:8080 no Windows
+      - containerPort: 30080
+        hostPort: 8080
+        listenAddress: "127.0.0.1"
+        protocol: TCP
+      # Porta 80 do Ingress Controller (opcional) -> http://localhost:8081
+      - containerPort: 80
+        hostPort: 8081
+        listenAddress: "127.0.0.1"
+        protocol: TCP
+  - role: worker
+  - role: worker

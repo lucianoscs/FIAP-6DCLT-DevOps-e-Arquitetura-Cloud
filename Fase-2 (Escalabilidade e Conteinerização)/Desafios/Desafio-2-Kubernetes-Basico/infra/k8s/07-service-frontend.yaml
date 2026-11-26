@@ -1,0 +1,20 @@
+# Service NodePort do frontend.
+# KIND:     a porta 30080 do nó é mapeada para http://localhost:8080 (kind-config.yaml)
+# Minikube: minikube service frontend -n desafio2 -p desafio2-minikube --url
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: desafio2
+  labels:
+    app.kubernetes.io/name: frontend
+    app.kubernetes.io/part-of: desafio2
+spec:
+  type: NodePort
+  selector:
+    app: frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 30080

@@ -1,0 +1,8 @@
+# Namespace dedicado: isola todos os objetos do desafio
+# (remover tudo de uma vez: kubectl delete namespace desafio2)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: desafio2
+  labels:
+    app.kubernetes.io/part-of: desafio2

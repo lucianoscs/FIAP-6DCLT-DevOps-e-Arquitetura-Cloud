@@ -1,0 +1,34 @@
+# ConfigMap com a configuração do servidor NGINX.
+# Montado em /etc/nginx/conf.d (substitui o default.conf da imagem).
+#  - ssi on: permite ao index.html mostrar o nome do pod
+#  - X-Pod-Name: cabeçalho para ver o balanceamento entre as 3 réplicas
+#  - /healthz: endpoint leve usado pela liveness probe
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-nginx-conf
+  namespace: desafio2
+  labels:
+    app.kubernetes.io/name: frontend
+    app.kubernetes.io/part-of: desafio2
+data:
+  default.conf: |
+    server {
+        listen       80;
+        server_name  _;
+        root         /usr/share/nginx/html;
+
+        ssi on;
+        add_header X-Pod-Name $hostname always;
+
+        location / {
+            index index.html;
+            try_files $uri $uri/ =404;
+        }
+
+        location = /healthz {
+            access_log off;
+            default_type text/plain;
+            return 200 "ok\n";
+        }
+    }

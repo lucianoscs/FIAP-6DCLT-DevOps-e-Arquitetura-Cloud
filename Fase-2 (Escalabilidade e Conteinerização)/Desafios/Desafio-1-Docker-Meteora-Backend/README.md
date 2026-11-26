@@ -27,7 +27,9 @@ Desafio-1-Docker-Meteora-Backend/
 │   ├── .dockerignore
 │   └── .env.example
 └── docs/
-    └── Desafio_Docker_Meteora_Backend.pdf   # guia passo a passo completo (lab, prod, testes, checklist)
+    ├── Desafio_Docker_Meteora_Backend.pdf   # guia passo a passo completo (lab, prod, testes, checklist)
+    ├── Desafio_Docker_Meteora_Backend.html  # mesmo guia em HTML, com botão 📋 Copiar em cada comando
+    └── fonte/guia.html                      # fonte do guia (gerado por ../_gerador/gerar-guias.mjs)
 ```
 
 > Este repositório **não** contém o código-fonte da API. O projeto de origem é
@@ -66,7 +68,9 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 ```
 
 Os passos explicados, os **testes de validação** de cada ambiente, o checklist de boas práticas e segurança e o troubleshooting estão em
-[`docs/Desafio_Docker_Meteora_Backend.pdf`](docs/Desafio_Docker_Meteora_Backend.pdf).
+[`docs/Desafio_Docker_Meteora_Backend.pdf`](docs/Desafio_Docker_Meteora_Backend.pdf) e na versão [HTML com 📋 Copiar](docs/Desafio_Docker_Meteora_Backend.html) (os ícones 📋 do PDF abrem o HTML no comando certo).
+
+Para regerar o PDF e o HTML após editar o guia (`docs/fonte/guia.html`) ou os arquivos de `infra/`, na pasta `Desafios`: `node _gerador/gerar-guias.mjs 1` (Node 18+ e Chrome ou Edge).
 
 ## Segurança
 

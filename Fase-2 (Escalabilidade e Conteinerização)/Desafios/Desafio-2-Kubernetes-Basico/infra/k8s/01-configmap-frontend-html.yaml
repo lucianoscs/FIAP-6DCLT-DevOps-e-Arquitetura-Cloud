@@ -1,0 +1,39 @@
+# ConfigMap com o index.html customizado.
+# Montado como volume em /usr/share/nginx/html no pod do NGINX.
+# As marcações <!--# ... --> são SSI do NGINX: mostram o pod que respondeu.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-html
+  namespace: desafio2
+  labels:
+    app.kubernetes.io/name: frontend
+    app.kubernetes.io/part-of: desafio2
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+      <meta charset="utf-8">
+      <title>Desafio 2 - Kubernetes Básico</title>
+      <style>
+        body { font-family: Segoe UI, Arial, sans-serif; background: #0f172a; color: #e2e8f0;
+               display: flex; min-height: 100vh; align-items: center; justify-content: center; margin: 0; }
+        .card { background: #1e293b; border-left: 6px solid #326ce5; padding: 32px 40px;
+                border-radius: 10px; max-width: 640px; }
+        h1 { color: #60a5fa; margin-top: 0; }
+        code { background: #0f172a; padding: 2px 6px; border-radius: 4px; color: #fbbf24; }
+        small { color: #94a3b8; }
+      </style>
+    </head>
+    <body>
+      <div class="card">
+        <h1>Esta página está rodando no Kubernetes!</h1>
+        <p>Servida pelo NGINX (Deployment <code>frontend</code>, 3 réplicas) no namespace <code>desafio2</code>.</p>
+        <p>Pod que respondeu: <code><!--# echo var="hostname" --></code></p>
+        <p>Backend (Redis) via DNS interno: <code>backend.desafio2.svc.cluster.local:6379</code></p>
+        <p><small>Conteúdo entregue por um ConfigMap montado como volume.
+        <!--# config timefmt="%d/%m/%Y %H:%M:%S" -->Gerado em <!--# echo var="date_local" -->.</small></p>
+      </div>
+    </body>
+    </html>

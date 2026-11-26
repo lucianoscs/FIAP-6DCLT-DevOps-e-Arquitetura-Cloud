@@ -1,0 +1,25 @@
+# OPCIONAL (Parte E do guia): expõe o frontend por um Ingress.
+# Pré-requisito: NGINX Ingress Controller instalado no cluster.
+#   KIND:     http://localhost:8081
+#   Minikube: minikube addons enable ingress + minikube tunnel -> http://127.0.0.1
+# Fica fora da pasta k8s/ para que "kubectl apply -f ." funcione sem o controller.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: frontend
+  namespace: desafio2
+  labels:
+    app.kubernetes.io/name: frontend
+    app.kubernetes.io/part-of: desafio2
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80

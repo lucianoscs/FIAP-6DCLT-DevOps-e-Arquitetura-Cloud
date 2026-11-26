@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Desafio 1 - Docker: Meteora Backend (NestJS + Prisma + PostgreSQL)</title>
+<style>
+  @page {
+    size: A4;
+    margin: 17mm 13mm 15mm 13mm;
+    @top-left { content: "Desafio 1 - Docker: Meteora Backend (NestJS + Prisma + PostgreSQL)"; font: 7.5pt "Segoe UI", Arial, sans-serif; color: #64748b; vertical-align: bottom; padding-bottom: 3mm; }
+    @bottom-left { content: "Windows 11 + Docker Desktop (WSL 2) | execução via PowerShell"; font: 7.5pt "Segoe UI", Arial, sans-serif; color: #64748b; vertical-align: top; padding-top: 3mm; }
+    @bottom-right { content: "Página " counter(page); font: 7.5pt "Segoe UI", Arial, sans-serif; color: #64748b; vertical-align: top; padding-top: 3mm; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.5pt; line-height: 1.45; color: #1f2937; margin: 0; }
+  h1.title { font-size: 22pt; color: #0f172a; margin: 0 0 4px; }
+  .subtitle { font-size: 10.5pt; color: #334155; margin: 0 0 6px; }
+  .meta { font-size: 8.5pt; color: #64748b; border-bottom: 3px solid #326ce5; padding-bottom: 8px; margin-bottom: 12px; }
+  h2 { font-size: 14pt; color: #326ce5; border-bottom: 2px solid #326ce5; padding-bottom: 2px; margin: 18px 0 8px; break-after: avoid; }
+  h2.np { break-before: page; margin-top: 0; }
+  h3 { font-size: 11pt; color: #1e3a8a; margin: 14px 0 6px; break-after: avoid; }
+  p { margin: 5px 0; }
+  ul { margin: 4px 0 6px; padding-left: 18px; }
+  li { margin: 2px 0; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.6pt; background: #eef2ff; color: #1e293b; padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.1pt; line-height: 1.38; background: #0f172a; color: #e2e8f0; padding: 8px 10px; border-radius: 6px; margin: 4px 0 8px; white-space: pre-wrap; word-break: break-word; }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  pre .c { color: #94a3b8; }
+  pre.ps { break-inside: avoid; }
+  .file { margin: 6px 0 8px; }
+  .fname { font: 700 8pt Consolas, monospace; background: #326ce5; color: #fff; display: inline-block; padding: 2px 8px; border-radius: 5px 5px 0 0; }
+  .file pre { margin-top: 0; border-top-left-radius: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 8.7pt; }
+  th { background: #326ce5; color: #fff; text-align: left; padding: 4px 6px; font-weight: 600; }
+  td { border-bottom: 1px solid #e2e8f0; padding: 4px 6px; vertical-align: top; }
+  tr { break-inside: avoid; }
+  tbody tr:nth-child(even) td { background: #f8fafc; }
+  table.cmd td:first-child { width: 33%; font-family: Consolas, monospace; font-size: 8.1pt; color: #0f172a; word-break: break-word; }
+  table.cmd th:first-child { width: 33%; }
+  table.tests td:first-child { width: 6%; font-weight: 700; color: #326ce5; }
+  table.tests td:nth-child(2) { width: 30%; }
+  table.kv td:first-child { width: 24%; font-weight: 600; }
+  .run { font-size: 8.5pt; color: #475569; margin: 2px 0 5px; }
+  .run b { color: #326ce5; }
+  .step { display: flex; align-items: center; gap: 8px; margin: 16px 0 4px; break-after: avoid; }
+  .step .n { flex: 0 0 auto; min-width: 30px; height: 26px; padding: 0 6px; border-radius: 13px; background: #326ce5; color: #fff; font-weight: 700; font-size: 9pt; display: flex; align-items: center; justify-content: center; }
+  .step.m .n { background: #7c3aed; }
+  .step.r .n { background: #16a34a; }
+  .step.e .n { background: #f59e0b; }
+  .step.a .n { background: #475569; }
+  .step h4 { margin: 0; font-size: 11.5pt; color: #0f172a; }
+  .part { display: flex; align-items: center; gap: 10px; background: #eff6ff; border-left: 6px solid #326ce5; padding: 8px 12px; margin: 12px 0 8px; break-after: avoid; }
+  .part .L { font-size: 18pt; font-weight: 800; color: #326ce5; }
+  .part .t { font-size: 12.5pt; font-weight: 700; color: #0f172a; }
+  .part .s { font-size: 8.8pt; color: #475569; }
+  .part.m { background: #f5f3ff; border-left-color: #7c3aed; } .part.m .L { color: #7c3aed; }
+  .part.d { background: #f1f5f9; border-left-color: #475569; } .part.d .L { color: #475569; }
+  .part.e { background: #fffbeb; border-left-color: #f59e0b; } .part.e .L { color: #d97706; }
+  .note { border-left: 4px solid #f59e0b; background: #fffbeb; padding: 6px 10px; font-size: 8.7pt; margin: 8px 0; break-inside: avoid; border-radius: 0 4px 4px 0; }
+  .note.info { border-left-color: #326ce5; background: #eff6ff; }
+  .note.ok { border-left-color: #16a34a; background: #f0fdf4; }
+  .note.warn { border-left-color: #dc2626; background: #fef2f2; }
+  .expected { font-size: 8.7pt; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 4px; padding: 5px 8px; margin: 4px 0 8px; break-inside: avoid; }
+  .expected b { color: #15803d; }
+  .chk { border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 10px 2px; margin: 10px 0; break-inside: avoid; }
+  .chk .h { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 10.5pt; color: #0f172a; margin-bottom: 4px; }
+  .chk .h .num { color: #326ce5; margin-right: 6px; }
+  .tag { font-size: 7.3pt; font-weight: 700; padding: 2px 9px; border-radius: 10px; color: #fff; white-space: nowrap; }
+  .tag.ap { background: #16a34a; } .tag.rec { background: #f59e0b; } .tag.par { background: #0ea5e9; }
+  .chk table { margin: 0 0 4px; }
+  .chk td:first-child { width: 17%; font-weight: 600; color: #475569; }
+  .chk tbody tr:nth-child(even) td { background: none; }
+  .diagram { margin: 8px 0 10px; break-inside: avoid; }
+  .diagram svg { width: 100%; height: auto; display: block; }
+  .caption { font-size: 8pt; color: #64748b; text-align: center; margin-top: 2px; }
+  .two { display: flex; gap: 10px; } .two > div { flex: 1; }
+  .nobreak { break-inside: avoid; }
+  svg text { font-family: "Segoe UI", Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- ====================================================== CAPA / 1 -->
+<h1 class="title">Desafio Docker: Meteora Backend</h1>
+<p class="subtitle">Ambientes LAB e PROD separados, Dockerfile multi-stage, testes de validação por ambiente e checklist de boas práticas,
+segurança e troubleshooting. Execução via PowerShell no Windows 11.</p>
+<p class="meta">Repositório: <code>https://github.com/viniciosneves/fiap-docker-desafio</code> | Kit: pasta <code>infra/</code> deste desafio | Atividade individual (não vale nota), FIAP - Aula 6</p>
+
+<h2>1. Objetivo e visão geral</h2>
+<p>O projeto <b>Meteora - Backend</b> é uma API GraphQL desenvolvida com NestJS, que usa o Prisma como ORM e depende de um banco PostgreSQL.
+O objetivo do desafio é criar um ambiente dockerizado em que o back-end funcione de forma isolada, com persistência de dados e preparado para produção.
+Este guia monta dois ambientes separados: o <b>LAB</b> (desenvolvimento), que é mantido, e o <b>PROD</b> (teste local de produção), que é subido a partir do lab,
+com nomes diferentes para que os dois possam rodar ao mesmo tempo. Cada ambiente tem seus comandos e seus testes de validação.</p>
+
+<table>
+  <thead><tr><th style="width:40%">Requisito do desafio</th><th>Como foi atendido</th></tr></thead>
+  <tbody>
+    <tr><td>Dockerfile: imagem base, copiar arquivos, <code>npm install</code>, <code>npm run build</code>, rodar com node</td><td>Dockerfile multi-stage sobre <code>node:22-alpine</code>: instala dependências, roda <code>npm run build</code> e o estágio final executa <code>node dist/src/main.js</code>.</td></tr>
+    <tr><td>docker-compose: PostgreSQL com <code>POSTGRES_USER</code>, <code>POSTGRES_PASSWORD</code>, <code>POSTGRES_DB</code></td><td>Serviço <code>postgres</code> lendo as variáveis do <code>.env</code> (lab) ou de um secret (prod).</td></tr>
+    <tr><td>Volumes para persistência de dados</td><td>Volume nomeado <code>postgres_data</code> por ambiente, montado em <code>/var/lib/postgresql/data</code>.</td></tr>
+    <tr><td>Mapear a porta do banco (5432:5432)</td><td>Lab: porta publicada <code>5432:5432</code>. Prod: banco sem porta no host (boa prática).</td></tr>
+    <tr><td>(Opcional) segundo serviço para o NestJS na mesma rede</td><td>Serviço <code>api</code> na rede do ambiente, com healthcheck e <code>depends_on</code> aguardando o banco ficar saudável.</td></tr>
+    <tr><td>Rodar migrations e seed</td><td>Serviço <code>tools</code>: <code>migrate dev</code> + <code>db seed</code> no lab e <code>migrate deploy</code> no prod.</td></tr>
+    <tr><td>Boas práticas: <code>.dockerignore</code>, nomes claros, variáveis em <code>.env</code></td><td><code>.dockerignore</code>, nomes distintos por ambiente (<code>meteora-lab-*</code>, <code>meteora-prod-*</code>), segredos fora da imagem, usuário <code>node</code> (não-root).</td></tr>
+  </tbody>
+</table>
+
+<div class="note info"><b>Shell:</b> todos os comandos deste guia são executados no <b>PowerShell</b> (Windows PowerShell 5.1 ou PowerShell 7+), dentro da pasta do projeto.
+Não use CMD nem Git Bash: here-strings (<code>@' ... '@</code>), a crase de continuação de linha, <code>Set-Content</code>, <code>Invoke-RestMethod</code> e <code>Test-NetConnection</code>
+são recursos do PowerShell. Cada passo traz a indicação "Executar em: PowerShell". Na versão HTML deste guia, cada comando tem o botão <b>📋 Copiar</b>.</div>
+<div class="note ok"><b>Roteiro validado em laboratório:</b> todos os passos e testes deste guia foram executados em Windows 11 com Docker Desktop (WSL 2) e PowerShell,
+com os resultados esperados indicados em cada etapa.</div>
+<div class="note"><b>Atenção a três detalhes do repositório.</b> (1) O README diz que o <code>docker-compose.yml</code> já está configurado, mas o repositório não traz nenhum
+arquivo Docker: você precisa criá-los. (2) O build gera <code>dist/src/main.js</code> (e não <code>dist/main.js</code>), porque o <code>prisma/seed.ts</code> entra na compilação do
+TypeScript. (3) O seed usa <code>ts-node</code> e as migrations usam a CLI do Prisma, que são dependências de desenvolvimento: por isso migrations e seed rodam em um
+estágio próprio (<code>tools</code>), e não na imagem final da API.</div>
+
+<!-- ====================================================== 2 -->
+<h2>2. Lab, prod e topologia da infraestrutura</h2>
+<p>A ideia: o lab é o ambiente de desenvolvimento e continua como está. O prod nasce dele: usa o mesmo código, o mesmo Dockerfile e o mesmo
+<code>docker-compose.yml</code>, acrescidos do arquivo <code>docker-compose.prod.yml</code>, que sobrescreve apenas o que muda em produção. Para separar os dois,
+cada ambiente recebe nomes próprios (projeto Compose, containers, imagens, redes, volume e porta). Assim, o prod é validado sem derrubar nem alterar o lab.</p>
+
+<div class="diagram">
+<svg viewBox="0 0 900 330" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="o1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#334155"/></marker></defs>
+  <rect x="250" y="6" width="400" height="44" rx="8" fill="#f1f5f9" stroke="#475569"/>
+  <text x="450" y="25" text-anchor="middle" font-size="12" font-weight="700">Repositório: src/ + prisma/ + Dockerfile multi-stage</text>
+  <text x="450" y="41" text-anchor="middle" font-size="9.5" fill="#475569">o mesmo código e o mesmo Dockerfile alimentam os dois ambientes</text>
+  <line x1="380" y1="50" x2="230" y2="74" stroke="#334155" stroke-width="1.4" marker-end="url(#o1)"/>
+  <line x1="520" y1="50" x2="670" y2="74" stroke="#334155" stroke-width="1.4" marker-end="url(#o1)"/>
+  <!-- LAB -->
+  <rect x="10" y="76" width="400" height="226" rx="10" fill="#eff6ff" stroke="#326ce5" stroke-width="1.5"/>
+  <rect x="10" y="76" width="400" height="28" rx="10" fill="#326ce5"/>
+  <text x="210" y="95" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">LAB (desenvolvimento)</text>
+  <g font-size="10">
+    <text x="24" y="124" font-weight="700">Compose</text><text x="120" y="124">projeto meteora-lab · docker-compose.yml</text>
+    <text x="24" y="142" font-weight="700">Containers</text><text x="120" y="142">meteora-lab-api, meteora-lab-postgres</text>
+    <text x="24" y="160" font-weight="700">Imagem API</text><text x="120" y="160">meteora-api:1.0-lab</text>
+    <text x="24" y="178" font-weight="700">Portas host</text><text x="120" y="178">3000 (API) e 5432 (banco)</text>
+    <text x="24" y="196" font-weight="700">NODE_ENV</text><text x="120" y="196">development (Apollo Sandbox)</text>
+    <text x="24" y="214" font-weight="700">Credenciais</text><text x="120" y="214">arquivo .env</text>
+    <text x="24" y="232" font-weight="700">Rede / volume</text><text x="120" y="232">meteora-lab_meteora-net · ..._postgres_data</text>
+    <text x="24" y="250" font-weight="700">Limites</text><text x="120" y="250">sem limites; usuário node</text>
+    <text x="24" y="268" font-weight="700">Migrations</text><text x="120" y="268">migrate dev + seed</text>
+    <text x="24" y="286" font-weight="700">Acesso</text><text x="120" y="286">navegador, PowerShell, SQL</text>
+  </g>
+  <!-- override arrow -->
+  <line x1="412" y1="190" x2="486" y2="190" stroke="#7c3aed" stroke-width="2" marker-end="url(#o1)"/>
+  <text x="449" y="182" text-anchor="middle" font-size="10" font-weight="700" fill="#7c3aed">+ override</text>
+  <text x="449" y="206" text-anchor="middle" font-size="8.5" fill="#7c3aed">.prod.yml</text>
+  <!-- PROD -->
+  <rect x="490" y="76" width="400" height="226" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <rect x="490" y="76" width="400" height="28" rx="10" fill="#dc2626"/>
+  <text x="690" y="95" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">PROD (teste local)</text>
+  <g font-size="10">
+    <text x="504" y="124" font-weight="700">Compose</text><text x="600" y="124">meteora-prod · .yml + .prod.yml</text>
+    <text x="504" y="142" font-weight="700">Containers</text><text x="600" y="142">meteora-prod-api, meteora-prod-postgres</text>
+    <text x="504" y="160" font-weight="700">Imagem API</text><text x="600" y="160">meteora-api:1.0-prod</text>
+    <text x="504" y="178" font-weight="700">Portas host</text><text x="600" y="178">3001 (API); banco sem porta</text>
+    <text x="504" y="196" font-weight="700">NODE_ENV</text><text x="600" y="196">production (sem Sandbox)</text>
+    <text x="504" y="214" font-weight="700">Credenciais</text><text x="600" y="214">secret db_password</text>
+    <text x="504" y="232" font-weight="700">Redes / volume</text><text x="600" y="232">_frontend + _backend (internal)</text>
+    <text x="504" y="250" font-weight="700">Limites</text><text x="600" y="250">1 CPU / 512 MB; cap_drop ALL</text>
+    <text x="504" y="268" font-weight="700">Migrations</text><text x="600" y="268">migrate deploy (+ seed no teste)</text>
+    <text x="504" y="286" font-weight="700">Acesso</text><text x="600" y="286">somente a API, por POST</text>
+  </g>
+  <text x="450" y="322" text-anchor="middle" font-size="9.5" fill="#475569">Nomes de projeto, containers, imagens, redes, volumes e portas diferentes: lab e prod rodam ao mesmo tempo, sem conflito.</text>
+</svg>
+</div>
+
+<table>
+  <thead><tr><th style="width:20%">Item</th><th style="width:38%">LAB (meteora-lab)</th><th>PROD (meteora-prod)</th></tr></thead>
+  <tbody>
+    <tr><td>Projeto Compose</td><td><code>meteora-lab</code></td><td><code>meteora-prod</code></td></tr>
+    <tr><td>Arquivos Compose</td><td><code>docker-compose.yml</code></td><td><code>docker-compose.yml</code> + <code>docker-compose.prod.yml</code></td></tr>
+    <tr><td>Containers</td><td><code>meteora-lab-api</code>, <code>meteora-lab-postgres</code></td><td><code>meteora-prod-api</code>, <code>meteora-prod-postgres</code></td></tr>
+    <tr><td>Imagens</td><td><code>meteora-api:1.0-lab</code>, <code>meteora-tools:1.0-lab</code></td><td><code>meteora-api:1.0-prod</code>, <code>meteora-tools:1.0-prod</code></td></tr>
+    <tr><td>Redes</td><td><code>meteora-lab_meteora-net</code></td><td><code>meteora-prod_frontend</code> e <code>meteora-prod_backend</code> (internal)</td></tr>
+    <tr><td>Volume do banco</td><td><code>meteora-lab_postgres_data</code></td><td><code>meteora-prod_postgres_data</code></td></tr>
+    <tr><td>Portas no host</td><td>3000 (API) e 5432 (banco)</td><td>3001 (API); banco sem porta no host</td></tr>
+    <tr><td>NODE_ENV</td><td>development (Apollo Sandbox em <code>/graphql</code>)</td><td>production (sem Sandbox; navegador mostra erro CSRF)</td></tr>
+    <tr><td>Credenciais do banco</td><td>arquivo <code>.env</code></td><td>secret <code>secrets/db_password.txt</code> (senha própria)</td></tr>
+    <tr><td>Limites e hardening</td><td>nenhum; usuário node</td><td>1 CPU / 512 MB, <code>cap_drop ALL</code>, <code>no-new-privileges</code>, logs rotacionados</td></tr>
+    <tr><td>Migrations</td><td><code>migrate dev</code> + seed</td><td><code>migrate deploy</code> (+ seed no teste local)</td></tr>
+    <tr><td>Label <code>com.meteora.env</code></td><td><code>lab</code></td><td><code>production</code></td></tr>
+  </tbody>
+</table>
+
+<h3>2.1 Topologia do ambiente LAB</h3>
+<p>Tudo ocorre dentro do Windows 11: o Docker Desktop (com WSL 2) executa os containers ligados pela rede do lab. A API fala com o banco pelo nome do serviço
+(<code>postgres:5432</code>), nunca por <code>localhost</code>. O container <code>tools</code> só existe enquanto você roda migrations ou seed.</p>
+<div class="diagram">
+<svg viewBox="0 0 900 400" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="l1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#334155"/></marker></defs>
+  <rect x="4" y="4" width="892" height="392" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="18" y="25" font-size="13" font-weight="700">Windows 11 (host) - AMBIENTE LAB (projeto meteora-lab)</text>
+  <rect x="16" y="50" width="180" height="68" rx="8" fill="#fff" stroke="#326ce5" stroke-width="1.5"/>
+  <text x="106" y="70" text-anchor="middle" font-size="12" font-weight="700">Navegador</text>
+  <text x="106" y="88" text-anchor="middle" font-size="9.5" fill="#326ce5">http://localhost:3000/graphql</text>
+  <text x="106" y="104" text-anchor="middle" font-size="9" fill="#64748b">(Apollo Sandbox, modo lab)</text>
+  <rect x="16" y="140" width="180" height="68" rx="8" fill="#fff" stroke="#326ce5"/>
+  <text x="106" y="160" text-anchor="middle" font-size="12" font-weight="700">Cliente SQL (opcional)</text>
+  <text x="106" y="178" text-anchor="middle" font-size="9.5">DBeaver / psql no host</text>
+  <text x="106" y="194" text-anchor="middle" font-size="9" fill="#64748b">localhost:5432 (modo lab)</text>
+  <rect x="16" y="230" width="180" height="68" rx="8" fill="#fff" stroke="#0f172a"/>
+  <text x="106" y="250" text-anchor="middle" font-size="12" font-weight="700">PowerShell + Git</text>
+  <text x="106" y="268" text-anchor="middle" font-size="9.5">git clone</text>
+  <text x="106" y="284" text-anchor="middle" font-size="9.5">docker compose ...</text>
+  <rect x="214" y="38" width="674" height="350" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-dasharray="5 4"/>
+  <text x="228" y="56" font-size="11.5" font-weight="700" fill="#4338ca">Docker Desktop (backend WSL 2) · Docker Engine (Linux)</text>
+  <rect x="228" y="66" width="646" height="236" rx="8" fill="#fff" stroke="#326ce5"/>
+  <text x="242" y="84" font-size="10.5" font-weight="700" fill="#326ce5">Rede meteora-lab_meteora-net (bridge) - DNS pelo nome do serviço</text>
+  <rect x="244" y="96" width="250" height="104" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="369" y="116" text-anchor="middle" font-size="12" font-weight="700">meteora-lab-api</text>
+  <text x="369" y="134" text-anchor="middle" font-size="9.5">NestJS + GraphQL + Prisma</text>
+  <text x="369" y="150" text-anchor="middle" font-size="9.5">target: runner (multi-stage)</text>
+  <text x="369" y="166" text-anchor="middle" font-size="9.5">usuário node (não-root) · healthcheck</text>
+  <text x="369" y="186" text-anchor="middle" font-size="9.5" font-weight="700">meteora-api:1.0-lab · porta 3000</text>
+  <rect x="610" y="96" width="250" height="104" rx="8" fill="#dbeafe" stroke="#326ce5"/>
+  <text x="735" y="116" text-anchor="middle" font-size="12" font-weight="700">meteora-lab-postgres</text>
+  <text x="735" y="134" text-anchor="middle" font-size="9.5">postgres:16-alpine</text>
+  <text x="735" y="150" text-anchor="middle" font-size="9.5">banco: meteora_db</text>
+  <text x="735" y="166" text-anchor="middle" font-size="9.5">healthcheck: pg_isready</text>
+  <text x="735" y="186" text-anchor="middle" font-size="9.5" font-weight="700">porta 5432</text>
+  <line x1="494" y1="148" x2="606" y2="148" stroke="#334155" stroke-width="1.6" marker-end="url(#l1)"/>
+  <text x="550" y="140" text-anchor="middle" font-size="9.5" font-weight="700">postgres:5432</text>
+  <rect x="244" y="216" width="250" height="74" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-dasharray="5 3"/>
+  <text x="369" y="236" text-anchor="middle" font-size="11.5" font-weight="700">tools (sob demanda)</text>
+  <text x="369" y="253" text-anchor="middle" font-size="9.5">target: tools (prisma + ts-node)</text>
+  <text x="369" y="270" text-anchor="middle" font-size="9.5">docker compose run --rm tools ...</text>
+  <line x1="494" y1="250" x2="640" y2="202" stroke="#ea580c" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#l1)"/>
+  <rect x="610" y="316" width="250" height="60" rx="8" fill="#f5f3ff" stroke="#7c3aed"/>
+  <text x="735" y="336" text-anchor="middle" font-size="11" font-weight="700">Volume nomeado</text>
+  <text x="735" y="352" text-anchor="middle" font-size="9.5">meteora-lab_postgres_data</text>
+  <text x="735" y="367" text-anchor="middle" font-size="9.5">/var/lib/postgresql/data</text>
+  <line x1="735" y1="314" x2="735" y2="204" stroke="#7c3aed" stroke-width="1.4" marker-end="url(#l1)"/>
+  <text x="742" y="262" font-size="9" fill="#6d28d9">monta</text>
+  <line x1="196" y1="84" x2="242" y2="130" stroke="#326ce5" stroke-width="1.6" marker-end="url(#l1)"/>
+  <text x="200" y="126" font-size="9" fill="#326ce5">3000:3000</text>
+  <path d="M196,174 C400,330 560,320 640,206" fill="none" stroke="#326ce5" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#l1)"/>
+  <text x="250" y="330" font-size="9" fill="#326ce5">5432:5432 (porta publicada no host - somente no modo lab)</text>
+  <line x1="196" y1="262" x2="242" y2="250" stroke="#334155" stroke-width="1.2" marker-end="url(#l1)"/>
+</svg>
+</div>
+
+<h3>2.2 Topologia do ambiente PROD</h3>
+<p>No prod, o banco fica em uma rede interna (sem saída e sem acesso do host) e sem porta publicada; só a API é exposta, na porta 3001. A senha vem de um secret,
+e os containers têm limites de recursos e privilégios reduzidos.</p>
+<div class="diagram">
+<svg viewBox="0 0 900 410" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="p1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#334155"/></marker></defs>
+  <rect x="4" y="4" width="892" height="402" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="18" y="25" font-size="13" font-weight="700">Windows 11 (host) - AMBIENTE PROD (projeto meteora-prod)</text>
+  <rect x="16" y="56" width="180" height="70" rx="8" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="106" y="76" text-anchor="middle" font-size="12" font-weight="700">PowerShell / navegador</text>
+  <text x="106" y="94" text-anchor="middle" font-size="9.5" fill="#dc2626">POST localhost:3001/graphql</text>
+  <text x="106" y="110" text-anchor="middle" font-size="9" fill="#64748b">(navegador: erro CSRF, esperado)</text>
+  <rect x="16" y="160" width="180" height="62" rx="8" fill="#fff" stroke="#94a3b8"/>
+  <text x="106" y="180" text-anchor="middle" font-size="12" font-weight="700">Cliente SQL (host)</text>
+  <text x="106" y="198" text-anchor="middle" font-size="9.5">localhost:5432</text>
+  <text x="106" y="212" text-anchor="middle" font-size="9" fill="#b91c1c">sem acesso ao banco prod</text>
+  <rect x="16" y="300" width="180" height="70" rx="8" fill="#fff" stroke="#0f172a"/>
+  <text x="106" y="320" text-anchor="middle" font-size="12" font-weight="700">PowerShell + Git</text>
+  <text x="106" y="338" text-anchor="middle" font-size="9.5">docker compose -f ... -f ...</text>
+  <text x="106" y="354" text-anchor="middle" font-size="9.5">docker exec meteora-prod-...</text>
+  <rect x="214" y="38" width="674" height="360" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-dasharray="5 4"/>
+  <text x="228" y="56" font-size="11.5" font-weight="700" fill="#b91c1c">Docker Desktop (backend WSL 2) · projeto Compose: meteora-prod</text>
+  <rect x="228" y="66" width="300" height="140" rx="8" fill="#fff" stroke="#326ce5"/>
+  <text x="240" y="84" font-size="10" font-weight="700" fill="#326ce5">Rede meteora-prod_frontend (publica 3001:3000)</text>
+  <rect x="244" y="96" width="268" height="96" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="378" y="116" text-anchor="middle" font-size="12" font-weight="700">meteora-prod-api</text>
+  <text x="378" y="134" text-anchor="middle" font-size="9.5">node | uid 1000 | cap_drop ALL</text>
+  <text x="378" y="150" text-anchor="middle" font-size="9.5">1 CPU / 512 MB | healthcheck</text>
+  <text x="378" y="166" text-anchor="middle" font-size="9.5">meteora-api:1.0-prod</text>
+  <text x="378" y="182" text-anchor="middle" font-size="9.5">frontend + backend</text>
+  <rect x="228" y="218" width="646" height="104" rx="8" fill="#fff" stroke="#475569" stroke-dasharray="6 3"/>
+  <text x="240" y="236" font-size="10" font-weight="700" fill="#475569">Rede meteora-prod_backend (internal: true) - sem saída e sem acesso do host</text>
+  <rect x="244" y="246" width="268" height="66" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-dasharray="5 3"/>
+  <text x="378" y="266" text-anchor="middle" font-size="11.5" font-weight="700">tools (sob demanda)</text>
+  <text x="378" y="283" text-anchor="middle" font-size="9.5">migrate deploy / seed</text>
+  <text x="378" y="299" text-anchor="middle" font-size="9.5">meteora-tools:1.0-prod</text>
+  <rect x="590" y="246" width="268" height="66" rx="8" fill="#dbeafe" stroke="#326ce5"/>
+  <text x="724" y="266" text-anchor="middle" font-size="11.5" font-weight="700">meteora-prod-postgres</text>
+  <text x="724" y="283" text-anchor="middle" font-size="9.5">postgres:16-alpine · sem porta no host</text>
+  <text x="724" y="299" text-anchor="middle" font-size="9.5">1 CPU / 512 MB</text>
+  <line x1="470" y1="194" x2="650" y2="244" stroke="#334155" stroke-width="1.6" marker-end="url(#p1)"/>
+  <text x="600" y="210" font-size="9.5" font-weight="700">api → postgres:5432</text>
+  <line x1="512" y1="279" x2="586" y2="279" stroke="#ea580c" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#p1)"/>
+  <rect x="228" y="334" width="300" height="56" rx="8" fill="#fff" stroke="#dc2626"/>
+  <text x="378" y="353" text-anchor="middle" font-size="11" font-weight="700">Secret db_password</text>
+  <text x="378" y="369" text-anchor="middle" font-size="9.5">secrets/db_password.txt</text>
+  <text x="378" y="383" text-anchor="middle" font-size="9" fill="#64748b">montado em /run/secrets (api, db, tools)</text>
+  <rect x="590" y="334" width="268" height="56" rx="8" fill="#f5f3ff" stroke="#7c3aed"/>
+  <text x="724" y="353" text-anchor="middle" font-size="11" font-weight="700">Volume nomeado</text>
+  <text x="724" y="369" text-anchor="middle" font-size="9.5">meteora-prod_postgres_data</text>
+  <text x="724" y="383" text-anchor="middle" font-size="9" fill="#64748b">/var/lib/postgresql/data</text>
+  <line x1="724" y1="332" x2="724" y2="316" stroke="#7c3aed" stroke-width="1.4" marker-end="url(#p1)"/>
+  <line x1="196" y1="92" x2="242" y2="130" stroke="#dc2626" stroke-width="1.6" marker-end="url(#p1)"/>
+  <text x="200" y="128" font-size="9" fill="#dc2626">3001:3000</text>
+  <line x1="196" y1="192" x2="236" y2="232" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <text x="203" y="248" font-size="13" font-weight="700" fill="#b91c1c">✕</text>
+  <line x1="196" y1="334" x2="226" y2="300" stroke="#334155" stroke-width="1.2" marker-end="url(#p1)"/>
+</svg>
+</div>
+
+<table>
+  <thead><tr><th style="width:24%">Componente</th><th style="width:12%">Ambiente</th><th>Detalhes</th></tr></thead>
+  <tbody>
+    <tr><td>API (<code>meteora-*-api</code>)</td><td>lab e prod</td><td>Imagem do estágio runner. Porta interna 3000. Conecta ao banco via <code>DATABASE_URL</code> com host <code>postgres</code>. Possui healthcheck.</td></tr>
+    <tr><td>PostgreSQL (<code>meteora-*-postgres</code>)</td><td>lab e prod</td><td>Imagem oficial <code>postgres:16-alpine</code>. Usuário, senha e banco criados na primeira inicialização do volume.</td></tr>
+    <tr><td>tools</td><td>lab e prod</td><td>Imagem do estágio tools (Prisma CLI e ts-node). Não sobe com <code>docker compose up</code> (usa profile); roda com <code>docker compose run --rm tools</code>.</td></tr>
+    <tr><td>Rede do lab</td><td>lab</td><td><code>meteora-lab_meteora-net</code>: bridge dedicada com DNS pelo nome do serviço.</td></tr>
+    <tr><td>Redes do prod</td><td>prod</td><td><code>frontend</code> (API, publica 3001) e <code>backend</code> (API, banco e tools; <code>internal: true</code>).</td></tr>
+    <tr><td>Volume</td><td>lab e prod</td><td>Guarda os arquivos do banco fora do container; um volume por ambiente. Sobrevive a <code>docker compose down</code>.</td></tr>
+    <tr><td>Secret <code>db_password</code></td><td>prod</td><td>Arquivo <code>secrets/db_password.txt</code> montado em <code>/run/secrets/db_password</code> na API, no banco e no tools.</td></tr>
+  </tbody>
+</table>
+
+<!-- ====================================================== 3 -->
+<h2>3. Build multi-stage: estágios do Dockerfile</h2>
+<p>Um Dockerfile multi-stage usa vários <code>FROM</code> no mesmo arquivo. Cada estágio faz uma tarefa e só o último vira a imagem final. O resultado é uma imagem de
+produção enxuta, sem código-fonte TypeScript, sem ferramentas de build e sem dependências de desenvolvimento. Lab e prod usam o mesmo Dockerfile; o que muda é a
+configuração (variáveis, secrets, redes, limites).</p>
+<div class="diagram">
+<svg viewBox="0 0 900 190" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="m1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#334155"/></marker></defs>
+  <g font-size="10" text-anchor="middle">
+    <rect x="10" y="70" width="130" height="62" rx="8" fill="#dbeafe" stroke="#326ce5"/><text x="75" y="92" font-weight="700" font-size="12">base</text><text x="75" y="108">alpine + openssl</text><text x="75" y="122">USER node</text>
+    <rect x="175" y="70" width="130" height="62" rx="8" fill="#dbeafe" stroke="#326ce5"/><text x="240" y="92" font-weight="700" font-size="12">deps</text><text x="240" y="108">npm ci</text><text x="240" y="122">(dev + prod)</text>
+    <rect x="340" y="70" width="130" height="62" rx="8" fill="#dbeafe" stroke="#326ce5"/><text x="405" y="92" font-weight="700" font-size="12">build</text><text x="405" y="108">prisma generate</text><text x="405" y="122">nest build</text>
+    <rect x="520" y="10" width="160" height="62" rx="8" fill="#ffedd5" stroke="#ea580c"/><text x="600" y="32" font-weight="700" font-size="12">tools</text><text x="600" y="48">imagem completa</text><text x="600" y="62">migrate + seed</text>
+    <rect x="520" y="110" width="160" height="62" rx="8" fill="#e2e8f0" stroke="#475569"/><text x="600" y="132" font-weight="700" font-size="12">prod-deps</text><text x="600" y="148">npm prune</text><text x="600" y="162">--omit=dev</text>
+    <rect x="725" y="110" width="165" height="62" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="807" y="132" font-weight="700" font-size="12">runner (final)</text><text x="807" y="148">node dist/src/main.js</text><text x="807" y="162">usuário node</text>
+    <text x="807" y="96" font-size="9.5" font-weight="700" fill="#15803d">meteora-api:1.0-lab/prod</text>
+    <text x="785" y="34" font-size="9.5" font-weight="700" fill="#c2410c">meteora-tools:1.0-lab/prod</text>
+  </g>
+  <g stroke="#334155" stroke-width="1.5" marker-end="url(#m1)">
+    <line x1="140" y1="101" x2="173" y2="101"/><line x1="305" y1="101" x2="338" y2="101"/>
+    <line x1="470" y1="92" x2="518" y2="50"/><line x1="470" y1="112" x2="518" y2="140"/><line x1="680" y1="141" x2="723" y2="141"/>
+  </g>
+  <line x1="680" y1="41" x2="700" y2="41" stroke="#c2410c" stroke-width="1"/>
+  <text x="10" y="182" font-size="9" fill="#64748b">Cada FROM abre um estágio. Só o estágio final (runner) vira a imagem da API; o runner parte da base limpa e copia só node_modules de produção e dist/.</text>
+</svg>
+</div>
+<table>
+  <thead><tr><th style="width:14%">Estágio</th><th>O que faz</th><th style="width:20%">Usado por</th></tr></thead>
+  <tbody>
+    <tr><td><code>base</code></td><td><code>node:22-alpine</code> + OpenSSL (exigido pelo Prisma) + usuário node sem privilégios.</td><td>todos os demais</td></tr>
+    <tr><td><code>deps</code></td><td>Instala todas as dependências com <code>npm ci</code> (dev + prod). Fica em cache enquanto o <code>package*.json</code> não mudar.</td><td>build</td></tr>
+    <tr><td><code>build</code></td><td>Copia o código, gera o Prisma Client e compila o NestJS (<code>dist/</code>).</td><td>tools e prod-deps</td></tr>
+    <tr><td><code>tools</code></td><td>Reaproveita o estágio build inteiro (Prisma CLI + ts-node + <code>prisma/</code>). Serve para migrations e seed.</td><td>serviço tools</td></tr>
+    <tr><td><code>prod-deps</code></td><td>Executa <code>npm prune --omit=dev</code>: remove ts-node, jest, eslint, @nestjs/cli e demais pacotes de desenvolvimento. O Prisma Client gerado é preservado.</td><td>runner</td></tr>
+    <tr><td><code>runner</code></td><td>Imagem final: node_modules de produção + <code>dist/</code>. <code>NODE_ENV=production</code>, usuário node, <code>CMD node dist/src/main.js</code>.</td><td>serviço api</td></tr>
+  </tbody>
+</table>
+<p>Na compilação de teste feita para este guia, o <code>npm prune --omit=dev</code> reduziu o node_modules de cerca de 393 MB para 267 MB (Linux). O ganho real na
+imagem varia com o ambiente; compare com <code>docker images</code> no passo L2.</p>
+
+<!-- ====================================================== 4 -->
+<h2>4. Fluxo geral dos passos</h2>
+<p>O guia tem três partes principais: <b>A</b> (preparação, comum aos dois ambientes), <b>B</b> (ambiente LAB) e <b>C</b> (ambiente PROD, subido a partir do lab),
+mais o resumo operacional da Parte <b>D</b>. Em ambos, o banco sobe primeiro; só então rodam as migrations e a API, como pede o enunciado ("após o banco estar no ar").</p>
+<h3>4.1 Fluxo do ambiente LAB (Parte B)</h3>
+<div class="diagram">
+<svg viewBox="0 0 900 96" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="f1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#64748b"/></marker></defs>
+  <g font-size="10.5" text-anchor="middle">
+    <rect x="2" y="6" width="134" height="62" rx="7" fill="#dbeafe" stroke="#326ce5"/><text x="69" y="22" font-weight="700" fill="#326ce5">Passo L1</text><text x="69" y="39">Subir PostgreSQL</text><text x="69" y="56" font-size="9" fill="#475569">up -d postgres</text>
+    <rect x="154" y="6" width="134" height="62" rx="7" fill="#dbeafe" stroke="#326ce5"/><text x="221" y="22" font-weight="700" fill="#326ce5">Passo L2</text><text x="221" y="39">Build das imagens</text><text x="221" y="56" font-size="9" fill="#475569">build</text>
+    <rect x="306" y="6" width="134" height="62" rx="7" fill="#ffedd5" stroke="#ea580c"/><text x="373" y="22" font-weight="700" fill="#ea580c">Passo L3</text><text x="373" y="39">Migrations e seed</text><text x="373" y="56" font-size="9" fill="#475569">run tools</text>
+    <rect x="458" y="6" width="134" height="62" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="525" y="22" font-weight="700" fill="#16a34a">Passo L4</text><text x="525" y="39">Subir a API</text><text x="525" y="56" font-size="9" fill="#475569">up -d</text>
+    <rect x="610" y="6" width="134" height="62" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="677" y="22" font-weight="700" fill="#16a34a">Passo L5</text><text x="677" y="39">Testar o lab</text><text x="677" y="56" font-size="9" fill="#475569">testes T1-T9</text>
+    <rect x="762" y="6" width="134" height="62" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="829" y="22" font-weight="700" fill="#16a34a">Passo L6</text><text x="829" y="39">Persistência e encerrar</text><text x="829" y="56" font-size="9" fill="#475569">down / up</text>
+  </g>
+  <g stroke="#64748b" stroke-width="1.5" marker-end="url(#f1)">
+    <line x1="136" y1="37" x2="152" y2="37"/><line x1="288" y1="37" x2="304" y2="37"/><line x1="440" y1="37" x2="456" y2="37"/><line x1="592" y1="37" x2="608" y2="37"/><line x1="744" y1="37" x2="760" y2="37"/>
+  </g>
+  <text x="450" y="88" text-anchor="middle" font-size="9" fill="#64748b">azul = infraestrutura | laranja = dados | verde = execução e validação (antes: Passos 0 a 2, preparação)</text>
+</svg>
+</div>
+<h3>4.2 Fluxo do ambiente PROD (Parte C)</h3>
+<p>O prod parte do que já existe no lab: mesmo código e mesmo Dockerfile, com o arquivo <code>docker-compose.prod.yml</code> por cima. O lab pode continuar ligado durante todo o fluxo.</p>
+<div class="diagram">
+<svg viewBox="0 0 900 96" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="f2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#64748b"/></marker></defs>
+  <g font-size="10" text-anchor="middle">
+    <rect x="2" y="6" width="113" height="62" rx="7" fill="#e2e8f0" stroke="#475569"/><text x="58" y="22" font-weight="700" fill="#475569">Passo P1</text><text x="58" y="39">Criar secret</text><text x="58" y="56" font-size="8.5" fill="#475569">db_password</text>
+    <rect x="128" y="6" width="113" height="62" rx="7" fill="#e2e8f0" stroke="#475569"/><text x="184" y="22" font-weight="700" fill="#475569">Passo P2</text><text x="184" y="39">Validar e buildar</text><text x="184" y="56" font-size="8.5" fill="#475569">config / build</text>
+    <rect x="254" y="6" width="113" height="62" rx="7" fill="#dbeafe" stroke="#326ce5"/><text x="310" y="22" font-weight="700" fill="#326ce5">Passo P3</text><text x="310" y="39">Subir o banco</text><text x="310" y="56" font-size="8.5" fill="#475569">up -d postgres</text>
+    <rect x="380" y="6" width="113" height="62" rx="7" fill="#ffedd5" stroke="#ea580c"/><text x="436" y="22" font-weight="700" fill="#ea580c">Passo P4</text><text x="436" y="39">Migrations e seed</text><text x="436" y="56" font-size="8.5" fill="#475569">run tools</text>
+    <rect x="506" y="6" width="113" height="62" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="562" y="22" font-weight="700" fill="#16a34a">Passo P5</text><text x="562" y="39">API e testes</text><text x="562" y="56" font-size="8.5" fill="#475569">up -d / T1-T12</text>
+    <rect x="632" y="6" width="113" height="62" rx="7" fill="#ede9fe" stroke="#7c3aed"/><text x="688" y="22" font-weight="700" fill="#7c3aed">Passo P6</text><text x="688" y="39">Lab + prod juntos</text><text x="688" y="56" font-size="8.5" fill="#475569">ps / volumes</text>
+    <rect x="758" y="6" width="113" height="62" rx="7" fill="#e2e8f0" stroke="#475569"/><text x="814" y="22" font-weight="700" fill="#475569">Passo P7</text><text x="814" y="39">Encerrar o prod</text><text x="814" y="56" font-size="8.5" fill="#475569">down</text>
+  </g>
+  <g stroke="#64748b" stroke-width="1.5" marker-end="url(#f2)">
+    <line x1="115" y1="37" x2="126" y2="37"/><line x1="241" y1="37" x2="252" y2="37"/><line x1="367" y1="37" x2="378" y2="37"/><line x1="493" y1="37" x2="504" y2="37"/><line x1="619" y1="37" x2="630" y2="37"/><line x1="745" y1="37" x2="756" y2="37"/>
+  </g>
+  <text x="450" y="88" text-anchor="middle" font-size="9" fill="#64748b">cinza = preparação | azul = infraestrutura | laranja = dados | verde = execução e validação | roxo = lab + prod</text>
+</svg>
+</div>
+
+<!-- ====================================================== 5 / PARTE A -->
+<h2 style="break-before: page; margin-top:0">5. Passo a passo detalhado (PowerShell)</h2>
+<div class="part"><span class="L">A</span><div><div class="t">Parte A: Preparação (comum aos dois ambientes)</div><div class="s">Passos 0, 1 e 2: pré-requisitos, clonar o projeto e criar os arquivos</div></div></div>
+
+<div class="step a"><span class="n">0</span><h4>Pré-requisitos no Windows 11</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell (como administrador apenas para o <code>wsl --install</code>)</p>
+<ul>
+  <li>Ative a virtualização na BIOS/UEFI (Intel VT-x ou AMD-V), caso ainda não esteja ativa.</li>
+  <li>Abra o PowerShell: menu Iniciar, digite PowerShell, ou clique com o botão direito dentro da pasta e escolha <i>Abrir no Terminal</i>.</li>
+  <li>Instale o WSL 2 (PowerShell como administrador) e reinicie o computador:</li>
+</ul>
+<pre class="ps">wsl --install</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>wsl --install</td><td>Habilita os recursos do Windows necessários e instala o WSL 2 com uma distribuição Linux padrão (Ubuntu). Exige PowerShell como administrador e reinicialização.</td></tr>
+</tbody></table>
+<ul>
+  <li>Instale o Docker Desktop (deixe marcada a opção <i>Use WSL 2 instead of Hyper-V</i>) e abra o aplicativo. Aguarde o motor ficar em execução.</li>
+  <li>Instale o Git for Windows e confira tudo em um PowerShell comum:</li>
+</ul>
+<pre class="ps">$PSVersionTable.PSVersion
+docker --version
+docker compose version
+git --version
+docker run --rm hello-world</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>$PSVersionTable.PSVersion</td><td>Mostra a versão do PowerShell em uso (5.1 ou 7+). Ambas funcionam neste guia.</td></tr>
+  <tr><td>docker --version</td><td>Mostra a versão do cliente Docker. Se aparecer erro de comando não encontrado, reabra o PowerShell ou reinstale o Docker Desktop.</td></tr>
+  <tr><td>docker compose version</td><td>Mostra a versão do Compose v2. Use sempre <code>docker compose</code> (com espaço). O arquivo de produção usa as tags <code>!reset</code> e <code>!override</code>, que exigem Compose 2.24 ou superior.</td></tr>
+  <tr><td>git --version</td><td>Confirma que o Git está instalado e no PATH.</td></tr>
+  <tr><td>docker run --rm hello-world</td><td>Teste de ponta a ponta: baixa uma imagem minúscula do Docker Hub, executa e imprime uma mensagem de sucesso. <code>--rm</code> remove o container ao terminar.</td></tr>
+</tbody></table>
+
+<div class="step a"><span class="n">1</span><h4>Clonar o projeto</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell, em uma pasta de trabalho (ex.: <code>D:\devops</code>)</p>
+<pre class="ps">git clone https://github.com/viniciosneves/fiap-docker-desafio.git
+cd fiap-docker-desafio</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>git clone &lt;url&gt;</td><td>Copia o repositório remoto (código e histórico) para uma nova pasta com o nome do projeto.</td></tr>
+  <tr><td>cd fiap-docker-desafio</td><td>Entra na pasta do projeto. Todos os comandos seguintes são executados a partir dela, pois o Docker Compose procura o <code>docker-compose.yml</code> no diretório atual.</td></tr>
+</tbody></table>
+<p>A pasta contém <code>src/</code>, <code>prisma/</code> (schema, seed.ts e 4 migrations), <code>test/</code>, <code>package.json</code>, <code>package-lock.json</code> e <code>.env.example</code>.
+Não há Dockerfile nem <code>docker-compose.yml</code>: eles são criados no passo 2.</p>
+
+<div class="step a"><span class="n">2</span><h4>Criar os arquivos de infraestrutura</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta do projeto</p>
+<p>Na raiz do projeto (ao lado do <code>package.json</code>) devem existir: <code>Dockerfile</code>, <code>docker-compose.yml</code> e <code>docker-compose.prod.yml</code> (arquivos do kit
+deste guia), além de <code>.dockerignore</code>, <code>.env</code> e a pasta <code>secrets\</code>, criados pelo script ou pelos comandos abaixo. O <code>docker-compose.prod.yml</code> é explicado na Parte C.</p>
+<div class="note">Use os arquivos do kit (ou o botão 📋 Copiar da versão HTML) em vez de digitar ou copiar o texto do PDF: ao copiar de um PDF, quebras de linha e espaços extras podem
+entrar no arquivo e corromper valores (por exemplo, uma URL do banco com espaço no meio gera o erro P1013 do Prisma).</div>
+
+<h3>2.1 Copiar os arquivos do kit e criar o restante</h3>
+<p class="run"><b>Executar em:</b> PowerShell, na raiz do projeto (ajuste <code>$kit</code> para a pasta onde estão os arquivos do kit)</p>
+<pre class="ps">$kit = "$env:USERPROFILE\Downloads"
+Copy-Item "$kit\Dockerfile" . -Force
+Copy-Item "$kit\docker-compose.yml" . -Force
+Copy-Item "$kit\docker-compose.prod.yml" . -Force
+Copy-Item "$kit\criar-arquivos.ps1" . -Force
+powershell -ExecutionPolicy Bypass -File .\criar-arquivos.ps1
+Get-ChildItem Dockerfile, docker-compose.yml, docker-compose.prod.yml, .dockerignore, .env
+Get-ChildItem secrets</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>$kit = "..."</td><td>Guarda em uma variável a pasta onde estão os arquivos do kit (a pasta de downloads, ou a pasta <code>infra</code> do repositório do desafio). <code>$env:USERPROFILE</code> é a sua pasta de usuário.</td></tr>
+  <tr><td>Copy-Item &lt;origem&gt; . -Force</td><td>Copia o arquivo para a pasta atual (o ponto) e sobrescreve se já existir.</td></tr>
+  <tr><td>powershell -ExecutionPolicy Bypass -File .\criar-arquivos.ps1</td><td>Executa o script que cria <code>.dockerignore</code>, <code>.env</code> e <code>secrets\db_password.txt</code> (senha do prod) e acrescenta <code>secrets/</code> ao <code>.gitignore</code>. O <code>-ExecutionPolicy Bypass</code> libera a execução do script apenas nesta chamada.</td></tr>
+  <tr><td>Get-ChildItem &lt;arquivos&gt;</td><td>Lista os arquivos informados; se algum não existir, o PowerShell mostra erro indicando qual está faltando.</td></tr>
+</tbody></table>
+<div class="note info">Se o Windows gravou o arquivo como <code>Dockerfile.txt</code>, renomeie: <code>Rename-Item Dockerfile.txt Dockerfile</code>.</div>
+<!--@file criar-arquivos.ps1-->
+
+<h3>2.2 Dockerfile multi-stage: como construir as imagens</h3>
+<!--@file Dockerfile-->
+<table class="cmd"><thead><tr><th>Parte do arquivo</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>FROM node:22-alpine AS base</td><td>Imagem base com Node 22 sobre Alpine Linux (pequena), com tag fixa (nunca <code>node:latest</code>). <code>AS base</code> dá nome ao estágio.</td></tr>
+  <tr><td>RUN apk add --no-cache openssl</td><td>O Prisma depende do OpenSSL, que o Alpine não traz por padrão. <code>--no-cache</code> evita guardar o cache de pacotes na imagem. O comentário <code># hadolint ignore=DL3018</code> silencia o aviso do Hadolint sobre fixar a versão do pacote.</td></tr>
+  <tr><td>WORKDIR /app + chown + USER node</td><td>Define a pasta de trabalho, entrega-a ao usuário node (já existe na imagem) e passa a executar tudo sem privilégios de root. Como os estágios seguintes partem de base, todos herdam o usuário.</td></tr>
+  <tr><td>FROM base AS deps</td><td>Estágio de dependências.</td></tr>
+  <tr><td>COPY package*.json ./ + RUN npm ci</td><td>Copia só os manifestos e instala as dependências exatamente como no <code>package-lock.json</code> (reprodutível). Enquanto o lock não mudar, o Docker reaproveita o cache. Se o lock estiver fora de sincronia, o comando falha; nesse caso use <code>npm install</code>.</td></tr>
+  <tr><td>FROM deps AS build</td><td>Estágio de compilação, partindo das dependências já instaladas.</td></tr>
+  <tr><td>COPY --chown=node:node . .</td><td>Copia o restante do projeto, respeitando o <code>.dockerignore</code>, com dono node.</td></tr>
+  <tr><td>RUN npx prisma generate &amp;&amp; npm run build</td><td>Gera o Prisma Client e executa <code>nest build</code> (compila o TypeScript para <code>dist/</code>). Os dois comandos ficam em uma só camada (RUN).</td></tr>
+  <tr><td>FROM build AS tools</td><td>Estágio das ferramentas: reaproveita tudo do build (Prisma CLI, ts-node, pasta <code>prisma/</code>). Usado para migrations e seed.</td></tr>
+  <tr><td>FROM build AS prod-deps + npm prune --omit=dev</td><td>Remove as dependências de desenvolvimento do node_modules, mantendo o Prisma Client já gerado.</td></tr>
+  <tr><td>FROM base AS runner</td><td>Estágio final, recomeçando da imagem base limpa (sem código-fonte nem ferramentas de build).</td></tr>
+  <tr><td>ENV NODE_ENV=production + LABEL</td><td>Define o ambiente padrão da imagem e metadados OCI (título e descrição).</td></tr>
+  <tr><td>COPY --from=prod-deps ...</td><td>Copia apenas node_modules de produção, <code>dist/</code> e <code>package.json</code> do estágio anterior.</td></tr>
+  <tr><td>EXPOSE 3000</td><td>Documenta a porta usada pela aplicação. A publicação real para o host acontece no docker-compose (<code>ports</code>).</td></tr>
+  <tr><td>CMD ["node", "dist/src/main.js"]</td><td>Comando executado ao iniciar o container. O caminho é <code>dist/src/main.js</code> porque o <code>seed.ts</code> também é compilado.</td></tr>
+</tbody></table>
+
+<h3>2.3 docker-compose.yml: ambiente LAB (PostgreSQL, API e ferramentas)</h3>
+<!--@file docker-compose.yml-->
+<table class="cmd"><thead><tr><th>Parte do arquivo</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>name: meteora-lab</td><td>Nome do projeto Compose. Prefixa redes e volumes (<code>meteora-lab_...</code>) e separa o lab do prod. Sem ele, o nome seria o da pasta.</td></tr>
+  <tr><td>x-db-env: &amp;db-env e &lt;&lt;: *db-env</td><td>Bloco reutilizável (âncora YAML): define <code>DATABASE_URL</code> e <code>DIRECT_URL</code> uma vez e injeta nos serviços api e tools. O host do banco é <code>postgres</code> (nome do serviço). A barra invertida no fim da linha, dentro das aspas, continua a string na linha seguinte sem inserir espaço.</td></tr>
+  <tr><td>${POSTGRES_USER:-meteora_user}</td><td>Usa o valor do <code>.env</code> ou, se ausente, o valor padrão depois de <code>:-</code>.</td></tr>
+  <tr><td>container_name: meteora-lab-*</td><td>Nomes fixos e distintos dos do prod, o que permite usar <code>docker exec</code> e <code>docker inspect</code> com o nome do container.</td></tr>
+  <tr><td>postgres: image, ports, volumes</td><td>Imagem oficial 16-alpine; porta publicada <code>5432:5432</code>; volume nomeado <code>postgres_data</code> montado na pasta de dados (persistência).</td></tr>
+  <tr><td>healthcheck: pg_isready ($$)</td><td>A cada 5 s verifica se o banco aceita conexões. O <code>$$</code> duplicado escapa o cifrão no Compose, para que o shell do container expanda a variável.</td></tr>
+  <tr><td>api: build: target: runner</td><td>Constrói a imagem usando somente o estágio runner (a imagem final enxuta) e a nomeia <code>meteora-api:1.0-lab</code>.</td></tr>
+  <tr><td>depends_on: service_healthy</td><td>A API só inicia depois que o banco estiver healthy.</td></tr>
+  <tr><td>NODE_ENV: development</td><td>Modo de laboratório: o Apollo Server serve a página do Apollo Sandbox em <code>/graphql</code> e habilita introspecção.</td></tr>
+  <tr><td>api: healthcheck (node -e fetch...)</td><td>Faz uma requisição GraphQL leve (<code>{__typename}</code>) com o cabeçalho <code>apollo-require-preflight</code>, exigido pelo Apollo para passar pela proteção CSRF. Não precisa de curl nem wget na imagem.</td></tr>
+  <tr><td>tools: profiles: ["tools"]</td><td>Serviço fora do ciclo normal: não sobe com <code>docker compose up</code>. Executa-se com <code>docker compose run --rm tools ...</code>. Usa o estágio <code>target: tools</code>.</td></tr>
+  <tr><td>labels: com.meteora.*</td><td>Metadados para filtrar e identificar containers (<code>docker ps --filter label=...</code>). O rótulo <code>com.meteora.env</code> vale <code>lab</code> neste arquivo.</td></tr>
+  <tr><td>networks: meteora-net</td><td>Rede dedicada ao lab (e não a bridge padrão); os serviços se enxergam pelos nomes.</td></tr>
+  <tr><td>restart: unless-stopped</td><td>Reinicia o container após falhas ou reinício do Docker, exceto se você o parou manualmente.</td></tr>
+</tbody></table>
+
+<h3>2.4 Criação manual do .dockerignore e do .env (alternativa ao script)</h3>
+<p>Se preferir não usar o script, cole os blocos abaixo no terminal:</p>
+<div class="note"><b>Como usar os blocos:</b> os blocos que começam com <code>@'</code> e terminam com <code>'@ | Set-Content ...</code> são comandos. Cole o bloco inteiro no terminal
+PowerShell e pressione Enter: é o PowerShell que cria o arquivo. Não cole esse bloco dentro do arquivo: se as linhas <code>@'</code> e <code>'@ ... Set-Content</code> ficarem dentro do
+<code>.env</code>, o Compose falha com <i>unexpected character "@" in variable name</i>. Se preferir criar pelo editor (VS Code), o arquivo deve conter somente as linhas entre <code>@'</code> e <code>'@</code>.</div>
+<p><b>.dockerignore</b> (cole no terminal PowerShell, não dentro do arquivo)</p>
+<pre class="ps">@'
+node_modules
+dist
+coverage
+.git
+.gitignore
+.env
+.env.*
+secrets
+.vscode
+npm-debug.log
+Dockerfile
+docker-compose.yml
+docker-compose.prod.yml
+.dockerignore
+README.md
+criar-arquivos.ps1
+'@ | Set-Content -Encoding ascii .dockerignore</pre>
+<p><b>.env do lab</b> (cole no terminal PowerShell, não dentro do arquivo)</p>
+<pre class="ps">@'
+POSTGRES_USER=meteora_user
+POSTGRES_PASSWORD=meteora_password
+POSTGRES_DB=meteora_db
+POSTGRES_HOST_PORT=5432
+
+# Usadas so se voce rodar o Prisma direto no Windows (fora do container)
+DATABASE_URL="postgresql://meteora_user:meteora_password@localhost:5432/meteora_db?schema=public"
+DIRECT_URL="postgresql://meteora_user:meteora_password@localhost:5432/meteora_db?schema=public"
+PORT=3000
+'@ | Set-Content -Encoding ascii .env</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>@' ... '@</td><td>Here-string literal do PowerShell: guarda várias linhas exatamente como escritas, sem expandir variáveis. As marcas <code>@'</code> e <code>'@</code> ficam sozinhas em suas linhas.</td></tr>
+  <tr><td>| Set-Content -Encoding ascii &lt;arquivo&gt;</td><td>Grava o texto no arquivo. O <code>-Encoding ascii</code> evita o BOM que o PowerShell 5.1 insere com UTF-8 e que poderia corromper a primeira linha.</td></tr>
+  <tr><td>node_modules, dist, .git, .env, secrets</td><td>Evita copiar pastas pesadas ou geradas e impede que senhas e segredos entrem na imagem.</td></tr>
+  <tr><td>POSTGRES_*</td><td>Lidas pelo Docker Compose (arquivo <code>.env</code> na mesma pasta) e repassadas ao PostgreSQL do lab. Credenciais iguais às do README. O prod usa um secret.</td></tr>
+  <tr><td>DATABASE_URL / DIRECT_URL</td><td>Usadas pelo <code>schema.prisma</code> quando o Prisma roda no Windows (aponta para <code>localhost</code>). Dentro dos containers, o Compose as substitui pelo host <code>postgres</code>.</td></tr>
+</tbody></table>
+<div class="note info">O arquivo <code>.env</code> já está no <code>.gitignore</code> do projeto, portanto não será enviado ao GitHub. Nunca versione senhas reais. As credenciais do lab são de laboratório.
+O kit traz também <code>infra/.dockerignore</code> e <code>infra/.env.example</code> com o mesmo conteúdo.</div>
+
+<h3>2.5 Atalhos opcionais para alternar entre os ambientes</h3>
+<p class="run"><b>Executar em:</b> PowerShell (valem só na janela atual)</p>
+<pre class="ps">function dclab { docker compose @args }
+function dcprod { docker compose -f docker-compose.yml -f docker-compose.prod.yml @args }</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>function dclab { docker compose @args }</td><td>Cria o comando <code>dclab</code>: repassa os argumentos ao docker compose usando o arquivo do lab. Ex.: <code>dclab ps</code>.</td></tr>
+  <tr><td>function dcprod { ... -f ... -f ... @args }</td><td>Cria o comando <code>dcprod</code>: o mesmo, com os dois arquivos (lab + override de prod). Ex.: <code>dcprod ps</code>. <code>@args</code> repassa os argumentos recebidos.</td></tr>
+</tbody></table>
+<p>Neste guia os comandos aparecem por extenso (<code>docker compose ...</code> e <code>docker compose -f docker-compose.yml -f docker-compose.prod.yml ...</code>) para ficar claro qual
+ambiente cada um afeta. Os atalhos são equivalentes.</p>
+
+<!-- ====================================================== PARTE B -->
+<div class="part" style="break-before: page;"><span class="L">B</span><div><div class="t">Parte B: Ambiente LAB (projeto meteora-lab)</div><div class="s">Passos L1 a L6: comandos, explicação e testes de validação do lab</div></div></div>
+
+<div class="step"><span class="n">L1</span><h4>Subir o banco de dados do lab</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta do projeto</p>
+<pre class="ps">docker compose up -d postgres
+docker compose ps</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>docker compose</td><td>Cliente do Compose v2: lê o <code>docker-compose.yml</code> da pasta atual (projeto meteora-lab).</td></tr>
+  <tr><td>up</td><td>Cria (se necessário) rede, volume e container e os inicia. Na primeira vez, baixa a imagem <code>postgres:16-alpine</code>.</td></tr>
+  <tr><td>-d</td><td>Detached: roda em segundo plano e devolve o terminal.</td></tr>
+  <tr><td>postgres</td><td>Nome do serviço a subir. Sem ele, o Compose subiria também a API, que ainda não tem migrations.</td></tr>
+  <tr><td>docker compose ps</td><td>Lista os containers do projeto, estado e portas.</td></tr>
+</tbody></table>
+<div class="expected"><b>Resultado esperado:</b> o container <code>meteora-lab-postgres</code> com STATUS <code>Up ... (healthy)</code> e a porta <code>0.0.0.0:5432-&gt;5432/tcp</code>. O status passa de
+<i>starting</i> para <i>healthy</i> em 10 a 20 segundos. Foram criados a rede <code>meteora-lab_meteora-net</code> e o volume <code>meteora-lab_postgres_data</code>.</div>
+
+<div class="step"><span class="n">L2</span><h4>Construir as imagens (API e ferramentas)</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta do projeto</p>
+<pre class="ps">docker compose --profile tools build
+docker images --filter "reference=meteora-*"</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>--profile tools</td><td>Opção global do Compose que inclui os serviços do profile tools (o serviço tools não participa dos comandos sem ela).</td></tr>
+  <tr><td>build</td><td>Constrói as imagens de api (target runner) e tools (target tools). Os estágios comuns (base, deps, build) são construídos uma vez e reaproveitados do cache.</td></tr>
+  <tr><td>docker images --filter "reference=meteora-*"</td><td>Lista só as imagens do projeto. Compare o SIZE: <code>meteora-api:1.0-lab</code> (final, enxuta) x <code>meteora-tools:1.0-lab</code> (completa, com dependências de desenvolvimento).</td></tr>
+</tbody></table>
+<div class="note info">Na primeira execução leva alguns minutos (download do Node e do npm ci). Nas próximas, só as camadas alteradas são refeitas.</div>
+
+<div class="step"><span class="n">L3</span><h4>Rodar as migrations e o seed do lab</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta do projeto</p>
+<pre class="ps">docker compose run --rm tools npx prisma migrate dev
+docker compose run --rm tools npx prisma db seed</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>run</td><td>Cria um container novo e descartável do serviço informado para executar um comando pontual. (Diferente de <code>exec</code>, que executa dentro de um container já em execução.)</td></tr>
+  <tr><td>--rm</td><td>Remove o container assim que o comando termina.</td></tr>
+  <tr><td>tools</td><td>Serviço com a imagem completa (Prisma CLI e ts-node). A imagem final da API não os contém, por isso migrations e seed não rodam nela. O profile é ativado automaticamente ao executar o serviço.</td></tr>
+  <tr><td>npx prisma migrate dev</td><td>Aplica as migrations da pasta <code>prisma/migrations</code>. O projeto traz 4: <code>20241129115501_init</code>, <code>20241129120831_add_category</code>, <code>20241129124124_fix_auto_increments</code> e <code>20241129124501_fix_unique</code>. Usa um banco "sombra" temporário para validar, o que o usuário <code>POSTGRES_USER</code> pode fazer.</td></tr>
+  <tr><td>npx prisma db seed</td><td>Executa o comando definido em <code>package.json</code> (<code>prisma.seed = ts-node prisma/seed.ts</code>) para popular o banco com categorias, vendedores, cores, tamanhos e produtos.</td></tr>
+</tbody></table>
+<div class="note info"><b>O que são migrations?</b> Scripts SQL gerados pelo Prisma que atualizam a estrutura do banco conforme o schema; garantem que todos trabalhem com a mesma
+versão do banco. <b>O que é seed?</b> Script que carrega dados iniciais, útil para desenvolvimento e testes.</div>
+<div class="note">Os avisos <i>"package.json#prisma is deprecated"</i> e <i>"Update available"</i> são esperados. Mantenha o Prisma 6.14: a versão 7 remove a configuração
+<code>package.json#prisma</code> que define o seed. Rode o seed uma vez; para recomeçar do zero use <code>docker compose run --rm tools npx prisma migrate reset</code>.</div>
+
+<div class="step"><span class="n">L4</span><h4>Subir a API do lab</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta do projeto</p>
+<pre class="ps">docker compose up -d
+docker compose logs -f api
+docker compose ps</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>up -d (sem nome de serviço)</td><td>Sobe todos os serviços do fluxo normal (postgres e api). O serviço tools não sobe: ele tem profile.</td></tr>
+  <tr><td>logs -f api</td><td>Mostra os logs do serviço api. <code>-f</code> (follow) acompanha em tempo real; <b>Ctrl+C</b> sai dos logs (os containers continuam rodando).</td></tr>
+  <tr><td>ps</td><td>Confirma que os dois containers estão Up e as portas publicadas (3000 e 5432). A API passa a healthy cerca de 20 a 35 segundos após iniciar.</td></tr>
+</tbody></table>
+<div class="expected"><b>Resultado esperado nos logs:</b> mensagens do Nest como <i>Starting Nest application</i> e <i>Nest application successfully started</i>.</div>
+
+<div class="step r"><span class="n">L5</span><h4>Testar o ambiente LAB (validação funcional)</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta do projeto</p>
+<p>Execute os testes abaixo no PowerShell. Eles usam o nome do container (<code>meteora-lab-*</code>), então valem mesmo com o prod ligado.</p>
+<pre class="ps"><span class="c"># T1: containers do lab, estado e portas</span>
+docker ps --filter "label=com.meteora.env=lab" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+
+<span class="c"># T2: healthcheck da API</span>
+docker inspect --format '{{.State.Health.Status}}' meteora-lab-api
+
+<span class="c"># T3: modo da aplicacao</span>
+docker exec meteora-lab-api printenv NODE_ENV
+
+<span class="c"># T5: consulta GraphQL por POST (categorias)</span>
+$body = '{"query":"{ categories { id displayName } }"}'
+Invoke-RestMethod -Uri http://localhost:3000/graphql -Method Post -ContentType "application/json" -Body $body |
+  ConvertTo-Json -Depth 5
+
+<span class="c"># T6: consulta GraphQL por POST (produtos)</span>
+$body = '{"query":"{ products { id name price } }"}'
+(Invoke-RestMethod -Uri http://localhost:3000/graphql -Method Post -ContentType "application/json" -Body $body).data.products |
+  Select-Object -First 3
+
+<span class="c"># T7: tabelas no banco</span>
+docker exec meteora-lab-postgres psql -U meteora_user -d meteora_db -c "\dt"
+
+<span class="c"># T8: o banco esta acessivel pelo host (somente no lab)</span>
+(Test-NetConnection localhost -Port 5432 -WarningAction SilentlyContinue).TcpTestSucceeded
+
+<span class="c"># T9: usuario do processo da API</span>
+docker exec meteora-lab-api id</pre>
+<p><b>T4 (navegador):</b> abra <code>http://localhost:3000/graphql</code>. Deve aparecer o Apollo Sandbox. Cole e execute a consulta abaixo (play ou Ctrl+Enter):</p>
+<pre class="gql">query {
+  products {
+    id
+    name
+    description
+    price
+    image
+    sizes { id displayName }
+    colors { id displayName }
+  }
+}</pre>
+<table class="tests"><thead><tr><th>Teste</th><th>O que valida</th><th>Resultado esperado</th></tr></thead><tbody>
+  <tr><td>T1</td><td>Dois containers do lab no ar, com portas publicadas</td><td><code>meteora-lab-api</code> e <code>meteora-lab-postgres</code> com <code>(healthy)</code>; portas <code>0.0.0.0:3000-&gt;3000</code> e <code>0.0.0.0:5432-&gt;5432</code></td></tr>
+  <tr><td>T2</td><td>Healthcheck da API</td><td><code>healthy</code></td></tr>
+  <tr><td>T3</td><td>Modo de desenvolvimento</td><td><code>development</code></td></tr>
+  <tr><td>T4</td><td>Apollo Sandbox no navegador</td><td>Página do Sandbox abre e a consulta retorna produtos (Bolsa Casual, Bolsa Tote...) com tamanhos e cores</td></tr>
+  <tr><td>T5</td><td>API responde por POST</td><td>Seis categorias: Camisetas, Bolsas, Calçados, Calças, Casacos e Óculos</td></tr>
+  <tr><td>T6</td><td>Seed carregou produtos</td><td>Lista com id, name e price (primeiro item: Bolsa Casual, preço 120)</td></tr>
+  <tr><td>T7</td><td>Migrations aplicadas</td><td>Tabelas do projeto e a <code>_prisma_migrations</code></td></tr>
+  <tr><td>T8</td><td>Banco publicado no host (lab)</td><td><code>True</code></td></tr>
+  <tr><td>T9</td><td>Processo sem root</td><td><code>uid=1000(node) gid=1000(node)</code></td></tr>
+</tbody></table>
+<div class="note"><b>Sobre o campo seller:</b> a consulta de produtos do guia não usa <code>seller { name }</code>, porque o resolver original do projeto devolve só o texto do nome e a
+consulta falha com <i>Cannot return null for non-nullable field Seller.name</i>. É defeito do código do repositório, não da infraestrutura. Opcional: remova o método
+<code>seller</code> de <code>src/product/product.resolver.ts</code> e rode <code>docker compose up -d --build api</code>. O exemplo do README (<code>category</code>, <code>colors { color }</code>) também não existe no schema atual.</div>
+
+<div class="step a"><span class="n">L6</span><h4>Provar a persistência e encerrar o lab</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta do projeto</p>
+<pre class="ps">docker compose down
+docker compose up -d
+docker compose ps
+docker volume ls --filter "name=meteora-lab"</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>down</td><td>Para e remove os containers e a rede do lab. O volume nomeado permanece, então os dados continuam guardados.</td></tr>
+  <tr><td>up -d</td><td>Recria os containers; o PostgreSQL lê os dados existentes em <code>meteora-lab_postgres_data</code>.</td></tr>
+  <tr><td>docker volume ls --filter ...</td><td>Confirma que o volume do lab continua existindo.</td></tr>
+</tbody></table>
+<div class="expected">Aguarde os dois containers ficarem healthy e repita os testes T5 e T6: os dados continuam lá, sem rodar migrations nem seed novamente. Isso comprova a persistência exigida pelo desafio.</div>
+<div class="note warn"><b>Cuidado:</b> <code>docker compose down -v</code> remove também o volume e apaga todos os dados do lab; depois dele é preciso refazer o passo L3. Para o fluxo seguinte
+(Parte C), mantenha o lab ligado: o prod é subido a partir dele e roda ao lado.</div>
+
+<!-- ====================================================== PARTE C -->
+<div class="part m" style="break-before: page;"><span class="L">C</span><div><div class="t">Parte C: Ambiente PROD (projeto meteora-prod)</div><div class="s">Passos P1 a P7: subir o prod a partir do lab, com testes de validação do prod</div></div></div>
+<p>O prod usa os mesmos arquivos do lab, mais o <code>docker-compose.prod.yml</code>. Os comandos usam os dois arquivos (<code>-f docker-compose.yml -f docker-compose.prod.yml</code>).
+Como o prod tem projeto, containers, imagens, redes, volume e porta próprios, ele não interfere no lab, que pode continuar ligado.</p>
+
+<div class="step m"><span class="n">P1</span><h4>Criar o secret da senha do prod</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta do projeto. Confira o arquivo; troque a senha se quiser (opcional)</p>
+<pre class="ps">Get-Content secrets\db_password.txt
+Set-Content -Path secrets\db_password.txt -Value "meteora_prod_password" -NoNewline -Encoding ascii</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>Get-Content secrets\db_password.txt</td><td>Mostra a senha atual do prod (criada pelo script <code>criar-arquivos.ps1</code>).</td></tr>
+  <tr><td>Set-Content ... -NoNewline</td><td>Grava a senha sem quebra de linha no final. Como o volume do prod é novo, a senha pode ser diferente da do lab (separação real de credenciais). Use uma senha forte fora do laboratório.</td></tr>
+</tbody></table>
+<div class="note">A senha do secret só vale na primeira inicialização do volume do prod. Se você a alterar depois que o banco foi criado, o login falha: nesse caso recrie o volume do prod
+(<code>docker compose -f docker-compose.yml -f docker-compose.prod.yml down -v</code>) e refaça P3 e P4. O arquivo <code>secrets/</code> não vai para o Git nem para a imagem.</div>
+
+<div class="step m"><span class="n">P2</span><h4>Conhecer e validar o docker-compose.prod.yml</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta do projeto</p>
+<!--@file docker-compose.prod.yml-->
+<table class="cmd"><thead><tr><th>Parte do arquivo</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>name: meteora-prod</td><td>Projeto Compose do prod: redes e volumes recebem o prefixo <code>meteora-prod_</code>. Separa o prod do lab.</td></tr>
+  <tr><td>x-secret-entrypoint: &amp;secret-entrypoint</td><td>Script de entrada reutilizado pela api e pela tools: lê a senha de <code>/run/secrets/db_password</code>, monta <code>DATABASE_URL</code> e <code>DIRECT_URL</code> e executa o comando recebido (<code>exec "$@"</code>). O <code>$$</code> duplicado impede o Compose de expandir o valor.</td></tr>
+  <tr><td>container_name: meteora-prod-*</td><td>Nomes distintos dos do lab: os dois ambientes coexistem.</td></tr>
+  <tr><td>ports: !reset [] (postgres)</td><td>Remove a porta 5432 publicada herdada do lab: o banco deixa de ser acessível pelo host. A tag <code>!reset</code> exige Compose 2.24 ou superior.</td></tr>
+  <tr><td>POSTGRES_PASSWORD: !reset null + _FILE</td><td>Remove a senha em variável de ambiente e usa <code>POSTGRES_PASSWORD_FILE</code> (arquivo do secret), suportado pela imagem oficial do PostgreSQL.</td></tr>
+  <tr><td>ports: !override ["3001:3000"] (api)</td><td>Substitui a publicação 3000:3000 do lab por 3001:3000. O container continua usando 3000; só o host muda, evitando conflito com o lab.</td></tr>
+  <tr><td>environment: !override</td><td>Substitui todo o bloco de variáveis (em vez de mesclar), para que a <code>DATABASE_URL</code> com senha do lab não exista no container do prod.</td></tr>
+  <tr><td>entrypoint + command (api)</td><td>O entrypoint carrega a senha do secret; o command mantém <code>node dist/src/main.js</code> como processo principal.</td></tr>
+  <tr><td>secrets: db_password (arquivo)</td><td>Declara o secret a partir de <code>./secrets/db_password.txt</code> e o monta em <code>/run/secrets/db_password</code> na api, no postgres e na tools.</td></tr>
+  <tr><td>deploy.resources.limits</td><td>Limita cada container a 1 CPU e 512 MB de memória.</td></tr>
+  <tr><td>security_opt / cap_drop: ALL</td><td><code>no-new-privileges</code> impede ganho de privilégios; <code>cap_drop</code> remove todas as capabilities Linux da API.</td></tr>
+  <tr><td>logging: json-file (max-size, max-file)</td><td>Rotaciona os logs (até 3 arquivos de 10 MB por container).</td></tr>
+  <tr><td>networks: !override + backend internal: true</td><td>Banco e tools só na rede backend (interna, sem saída e sem acesso do host). A API fica em frontend (porta publicada) e backend.</td></tr>
+  <tr><td>tools: image meteora-tools:1.0-prod</td><td>Mesma ferramenta do lab, porém na rede do prod e lendo a senha do secret.</td></tr>
+  <tr><td>labels: com.meteora.env: production</td><td>Atualiza o rótulo de ambiente.</td></tr>
+</tbody></table>
+<p>Valide o arquivo mesclado antes de subir (não cria nada):</p>
+<pre class="ps">docker compose -f docker-compose.yml -f docker-compose.prod.yml config</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>-f arquivo1 -f arquivo2</td><td>Informa os arquivos Compose. Eles são mesclados na ordem: o segundo sobrescreve ou acrescenta ao primeiro.</td></tr>
+  <tr><td>config</td><td>Mostra o resultado final já mesclado e com variáveis resolvidas. Confira: <code>name: meteora-prod</code>, <code>container_name meteora-prod-*</code>, porta 3001, rede backend internal, secrets. Se houver erro de sintaxe ou de versão do Compose, ele aparece aqui.</td></tr>
+</tbody></table>
+
+<div class="step m"><span class="n">P3</span><h4>Construir as imagens do prod e subir o banco do prod</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta do projeto</p>
+<pre class="ps">docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile tools build
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d postgres
+docker compose -f docker-compose.yml -f docker-compose.prod.yml ps</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>--profile tools build</td><td>Constrói as imagens <code>meteora-api:1.0-prod</code> e <code>meteora-tools:1.0-prod</code> (a partir do mesmo Dockerfile; as camadas vêm do cache do lab, então é rápido).</td></tr>
+  <tr><td>up -d postgres</td><td>Sobe somente o banco do prod (container <code>meteora-prod-postgres</code>) na rede backend, com o secret e os limites.</td></tr>
+  <tr><td>ps</td><td>Mostra o prod. O banco deve ficar healthy e sem porta publicada no host.</td></tr>
+</tbody></table>
+
+<div class="step m"><span class="n">P4</span><h4>Migrations e seed do prod</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta do projeto</p>
+<pre class="ps">docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm tools npx prisma migrate deploy
+docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm tools npx prisma db seed</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>run --rm tools</td><td>Container descartável da imagem completa, ligado à rede backend e lendo a senha do secret.</td></tr>
+  <tr><td>npx prisma migrate deploy</td><td>Aplica apenas migrations já existentes, sem banco sombra e sem criar migrations novas: é o comando indicado para produção. Esperado: as 4 migrations aplicadas (o banco do prod começa vazio).</td></tr>
+  <tr><td>npx prisma db seed</td><td>Carrega os dados de exemplo apenas porque este é um teste local; em produção real, o seed de demonstração normalmente não é executado.</td></tr>
+</tbody></table>
+<div class="note info">Os dados do prod são independentes dos do lab (volume próprio). Para levar dados reais do lab ao prod, use <code>pg_dump</code> e restauração em um banco prod vazio
+(sem rodar migrate antes), conforme o item 8 do checklist. A rede backend é interna: neste momento a tools não tem acesso à internet.</div>
+
+<div class="step r"><span class="n">P5</span><h4>Subir a API do prod e testar (validação funcional e de segurança)</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta do projeto</p>
+<pre class="ps">docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.yml -f docker-compose.prod.yml ps</pre>
+<p>Aguarde cerca de 20 a 35 segundos até os dois containers ficarem healthy. Depois execute os testes (nomes <code>meteora-prod-*</code>):</p>
+<pre class="ps"><span class="c"># T1: containers do prod, estado e portas</span>
+docker ps --filter "label=com.meteora.env=production" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+
+<span class="c"># T2: o banco do prod NAO tem porta publicada (o do lab tem)</span>
+docker port meteora-prod-postgres
+docker port meteora-lab-postgres
+
+<span class="c"># T3: identificacao do ambiente e modo da aplicacao</span>
+docker inspect --format '{{index .Config.Labels "com.meteora.env"}}' meteora-prod-api
+docker exec meteora-prod-api printenv NODE_ENV
+
+<span class="c"># T4: consulta GraphQL por POST na porta 3001</span>
+$body = '{"query":"{ categories { id displayName } }"}'
+Invoke-RestMethod -Uri http://localhost:3001/graphql -Method Post -ContentType "application/json" -Body $body |
+  ConvertTo-Json -Depth 5
+
+<span class="c"># T6: secret montado e senha ausente do ambiente</span>
+docker exec meteora-prod-api ls /run/secrets
+docker inspect --format '{{json .Config.Env}}' meteora-prod-api
+docker exec meteora-prod-api printenv DATABASE_URL
+
+<span class="c"># T7: usuario, capabilities e opcoes de seguranca</span>
+docker exec meteora-prod-api id
+docker inspect --format '{{.HostConfig.CapDrop}} {{.HostConfig.SecurityOpt}}' meteora-prod-api
+
+<span class="c"># T8: limites de CPU e memoria</span>
+docker inspect --format 'mem={{.HostConfig.Memory}} nanocpus={{.HostConfig.NanoCpus}}' meteora-prod-api
+docker stats --no-stream
+
+<span class="c"># T9: rotacao de logs</span>
+docker inspect --format '{{json .HostConfig.LogConfig}}' meteora-prod-api
+
+<span class="c"># T10: redes do prod (backend deve ser interna)</span>
+docker network ls --filter "name=meteora-prod"
+docker network inspect meteora-prod_backend --format '{{.Internal}}'
+
+<span class="c"># T11: tabelas no banco do prod</span>
+docker exec meteora-prod-postgres psql -U meteora_user -d meteora_db -c "\dt"
+
+<span class="c"># T12: saude dos containers</span>
+docker inspect --format '{{.State.Health.Status}}' meteora-prod-api meteora-prod-postgres</pre>
+<p><b>T5 (navegador):</b> abra <code>http://localhost:3001/graphql</code>. No prod aparece o erro CSRF (BAD_REQUEST): isso é esperado e comprova o modo production
+(veja a explicação no passo L5 e nos problemas comuns).</p>
+<table class="tests"><thead><tr><th>Teste</th><th>O que valida</th><th>Resultado esperado</th></tr></thead><tbody>
+  <tr><td>T1</td><td>Containers do prod no ar</td><td><code>meteora-prod-api</code> e <code>meteora-prod-postgres</code> com <code>(healthy)</code>; API em <code>0.0.0.0:3001-&gt;3000/tcp</code>; banco apenas <code>5432/tcp</code>, sem 0.0.0.0</td></tr>
+  <tr><td>T2</td><td>Banco do prod sem porta no host</td><td>O primeiro comando não mostra nada; o do lab mostra <code>5432/tcp -&gt; 0.0.0.0:5432</code></td></tr>
+  <tr><td>T3</td><td>Ambiente e modo</td><td><code>production</code> (label) e <code>production</code> (NODE_ENV)</td></tr>
+  <tr><td>T4</td><td>API do prod responde</td><td>Seis categorias, na porta 3001</td></tr>
+  <tr><td>T5</td><td>Navegador no prod</td><td>Mensagem de CSRF (BAD_REQUEST); não abre o Sandbox</td></tr>
+  <tr><td>T6</td><td>Secret e senha fora do ambiente</td><td>Lista <code>db_password</code>; o Env não contém <code>DATABASE_URL</code> nem senha (só PORT, POSTGRES_USER, POSTGRES_DB, NODE_ENV e variáveis da imagem); <code>printenv DATABASE_URL</code> não imprime nada</td></tr>
+  <tr><td>T7</td><td>Sem root e privilégios reduzidos</td><td><code>uid=1000(node)</code> e <code>[ALL] [no-new-privileges:true]</code></td></tr>
+  <tr><td>T8</td><td>Limites ativos</td><td><code>mem=536870912 nanocpus=1000000000</code> (512 MB e 1 CPU); stats mostra limite de 512MiB</td></tr>
+  <tr><td>T9</td><td>Logs rotacionados</td><td>Type <code>json-file</code>, max-size <code>10m</code>, max-file <code>3</code></td></tr>
+  <tr><td>T10</td><td>Redes isoladas</td><td>Redes <code>meteora-prod_backend</code> e <code>meteora-prod_frontend</code>; Internal = <code>true</code> para a backend</td></tr>
+  <tr><td>T11</td><td>Migrations no banco do prod</td><td>Tabelas do projeto e a <code>_prisma_migrations</code></td></tr>
+  <tr><td>T12</td><td>Saúde</td><td><code>healthy</code> para os dois containers</td></tr>
+</tbody></table>
+<div class="note info">O processo da API precisa conhecer a senha para conectar ao banco; o ganho do secret é ela não constar na configuração do container (inspect, compose config,
+variáveis herdadas por <code>docker exec</code>). Em produção real, combine com cofre de segredos e rotação de senhas.</div>
+
+<div class="step m"><span class="n">P6</span><h4>Lab e prod funcionando juntos</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta do projeto (prova de coexistência)</p>
+<pre class="ps">docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+docker volume ls --filter "name=meteora-"
+docker network ls --filter "name=meteora-"
+docker images --filter "reference=meteora-*"
+
+$body = '{"query":"{ categories { id displayName } }"}'
+(Invoke-RestMethod -Uri http://localhost:3000/graphql -Method Post -ContentType "application/json" -Body $body).data.categories.Count
+(Invoke-RestMethod -Uri http://localhost:3001/graphql -Method Post -ContentType "application/json" -Body $body).data.categories.Count</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>docker ps --format "table ..."</td><td>Lista todos os containers em execução (lab e prod) com estado e portas.</td></tr>
+  <tr><td>docker volume ls / network ls / images</td><td>Mostram os recursos separados por prefixo: <code>meteora-lab_*</code> e <code>meteora-prod_*</code>, e as imagens com tags <code>-lab</code> e <code>-prod</code>.</td></tr>
+  <tr><td>(Invoke-RestMethod ...).data.categories.Count</td><td>Conta as categorias devolvidas por cada API: a do lab na porta 3000 e a do prod na porta 3001.</td></tr>
+</tbody></table>
+<table class="tests"><thead><tr><th>Teste</th><th>O que valida</th><th>Resultado esperado</th></tr></thead><tbody>
+  <tr><td>C1</td><td>Quatro containers ao mesmo tempo</td><td><code>meteora-lab-api</code>, <code>meteora-lab-postgres</code>, <code>meteora-prod-api</code> e <code>meteora-prod-postgres</code>, todos healthy</td></tr>
+  <tr><td>C2</td><td>Recursos separados</td><td>Volumes <code>meteora-lab_postgres_data</code> e <code>meteora-prod_postgres_data</code>; redes <code>meteora-lab_meteora-net</code>, <code>meteora-prod_frontend</code> e <code>meteora-prod_backend</code>; imagens 1.0-lab e 1.0-prod</td></tr>
+  <tr><td>C3</td><td>Duas APIs independentes</td><td>Os dois comandos retornam <code>6</code> (portas 3000 e 3001)</td></tr>
+</tbody></table>
+
+<div class="step a"><span class="n">P7</span><h4>Encerrar o prod (o lab continua ligado)</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta do projeto</p>
+<pre class="ps">docker compose -f docker-compose.yml -f docker-compose.prod.yml down
+docker ps --format "table {{.Names}}\t{{.Status}}"
+docker volume ls --filter "name=meteora-"</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>down (com os mesmos -f)</td><td>Remove os containers e as redes do prod, preservando o volume <code>meteora-prod_postgres_data</code>. Sem os <code>-f</code>, o Compose não encontraria o projeto meteora-prod.</td></tr>
+  <tr><td>docker ps ...</td><td>Deve restar apenas o lab (<code>meteora-lab-*</code>), ainda healthy.</td></tr>
+  <tr><td>docker volume ls ...</td><td>Os dois volumes continuam existindo (dados preservados).</td></tr>
+</tbody></table>
+<div class="note info">Para subir o prod novamente: <code>docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d</code> (sem refazer migrations). Para apagar também os dados do
+prod: acrescente <code>-v</code> ao down do prod. O comando <code>docker compose down</code> (sem <code>-f</code>) age somente no lab.</div>
+
+<!-- ====================================================== PARTE D -->
+<div class="part d" style="break-before: page;"><span class="L">D</span><div><div class="t">Parte D: Resumo operacional lab x prod</div><div class="s">Quem é quem, como alternar e como saber em qual ambiente você está</div></div></div>
+<table>
+  <thead><tr><th style="width:18%">Ação</th><th style="width:36%">LAB</th><th>PROD (atalho: dcprod)</th></tr></thead>
+  <tbody>
+    <tr><td>Subir tudo</td><td><code>docker compose up -d</code></td><td><code>docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d</code></td></tr>
+    <tr><td>Estado</td><td><code>docker compose ps</code></td><td><code>docker compose -f docker-compose.yml -f docker-compose.prod.yml ps</code></td></tr>
+    <tr><td>Logs da API</td><td><code>docker compose logs -f api</code></td><td><code>docker compose -f docker-compose.yml -f docker-compose.prod.yml logs -f api</code></td></tr>
+    <tr><td>Rebuild da API</td><td><code>docker compose up -d --build api</code></td><td><code>docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build api</code></td></tr>
+    <tr><td>Migrations</td><td><code>docker compose run --rm tools npx prisma migrate dev</code></td><td><code>docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm tools npx prisma migrate deploy</code></td></tr>
+    <tr><td>Shell na API</td><td><code>docker exec -it meteora-lab-api sh</code></td><td><code>docker exec -it meteora-prod-api sh</code></td></tr>
+    <tr><td>Console SQL</td><td><code>docker exec -it meteora-lab-postgres psql -U meteora_user -d meteora_db</code></td><td><code>docker exec -it meteora-prod-postgres psql -U meteora_user -d meteora_db</code></td></tr>
+    <tr><td>Encerrar (dados mantidos)</td><td><code>docker compose down</code></td><td><code>docker compose -f docker-compose.yml -f docker-compose.prod.yml down</code></td></tr>
+    <tr><td>Encerrar e apagar dados</td><td><code>docker compose down -v</code></td><td><code>docker compose -f docker-compose.yml -f docker-compose.prod.yml down -v</code></td></tr>
+    <tr><td>URL da API</td><td><code>http://localhost:3000/graphql</code></td><td><code>http://localhost:3001/graphql</code> (use POST)</td></tr>
+  </tbody>
+</table>
+<p><b>Em qual ambiente estou?</b> (label <code>com.meteora.env</code>)</p>
+<pre class="ps">docker inspect --format '{{index .Config.Labels "com.meteora.env"}}' meteora-lab-api
+docker inspect --format '{{index .Config.Labels "com.meteora.env"}}' meteora-prod-api
+docker ps -a --filter "name=meteora-" --format "table {{.Names}}\t{{.Status}}"</pre>
+<div class="note info"><b>Regra de ouro:</b> comandos sem <code>-f</code> afetam o lab (projeto meteora-lab). Comandos do prod sempre com os dois <code>-f</code> (ou o atalho <code>dcprod</code>).
+Comandos <code>docker exec</code>, <code>docker inspect</code> e <code>docker logs</code> usam o nome do container e dispensam o Compose.</div>
+<h3>Reiniciar o laboratório do zero</h3>
+<p>Remove containers, redes e <b>volumes</b> (apaga os dados) dos dois ambientes:</p>
+<pre class="ps">docker compose -f docker-compose.yml -f docker-compose.prod.yml down -v
+docker compose down -v
+docker ps -a --filter "name=meteora-"</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>down -v (prod, com os dois -f)</td><td>Remove containers e redes do prod e o volume <code>meteora-prod_postgres_data</code>.</td></tr>
+  <tr><td>down -v (lab, sem -f)</td><td>Remove containers e rede do lab e o volume <code>meteora-lab_postgres_data</code>.</td></tr>
+  <tr><td>docker ps -a --filter "name=meteora-"</td><td>Confirma que não restou nenhum container <code>meteora-*</code>. Depois, refaça os passos L1 a L4 e P3 a P5.</td></tr>
+</tbody></table>
+
+<!-- ====================================================== 6 -->
+<h2 class="np">6. Checklist de boas práticas, segurança e troubleshooting</h2>
+<p>Onze pontos para revisar antes de levar o ambiente adiante. A etiqueta de cada item indica se ele já está aplicado no lab e no prod, aplicado só no prod (Parte C) ou é
+uma recomendação que exige mudança no aplicativo ou na infraestrutura. Os comandos usam os nomes dos containers de cada ambiente (<code>meteora-lab-*</code> e <code>meteora-prod-*</code>).</p>
+
+<div class="chk"><div class="h"><span><span class="num">1</span>Imagem otimizada</span><span class="tag ap">APLICADO (LAB E PROD)</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>Imagens genéricas e pesadas (como <code>node:latest</code>) trazem compiladores, ferramentas e pacotes que você não usa: mais tamanho, mais tempo de download e mais vulnerabilidades. A tag latest também muda sem aviso e deixa o build irreprodutível.</td></tr>
+  <tr><td>Neste projeto</td><td>Base <code>node:22-alpine</code> com tag fixa e build multi-stage: a imagem final (runner) leva só node_modules de produção e <code>dist/</code>. Alternativa: <code>node:22-slim</code> (Debian, glibc), caso algum pacote nativo não funcione no Alpine (musl). Em produção, considere fixar a imagem por digest (<code>@sha256:...</code>).</td></tr>
+  <tr><td>Como verificar</td><td>O SIZE de meteora-api deve ser menor que o de meteora-tools; o history mostra as camadas da imagem final.</td></tr>
+</tbody></table>
+<pre class="ps">docker images --filter "reference=meteora-*"
+docker history meteora-api:1.0-prod</pre></div>
+
+<div class="chk"><div class="h"><span><span class="num">2</span>Variáveis de ambiente seguras (secrets)</span><span class="tag par">APLICADO NO PROD</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>Variáveis de ambiente aparecem em <code>docker inspect</code> e em <code>docker compose config</code>, e podem vazar em logs e relatórios de erro. Valores escritos direto no Compose acabam no Git. Secrets são montados como arquivo (<code>/run/secrets/...</code>), fora do ambiente configurado do container.</td></tr>
+  <tr><td>Neste projeto</td><td>Lab: credenciais de laboratório no <code>.env</code>, mantido fora do Git (<code>.gitignore</code>) e fora da imagem (<code>.dockerignore</code>). Prod: o secret <code>db_password</code> (arquivo <code>secrets/db_password.txt</code>), com senha própria. O Postgres lê <code>POSTGRES_PASSWORD_FILE</code> e a API monta a <code>DATABASE_URL</code> a partir de <code>/run/secrets/db_password</code>. Em produção real, use os secrets do orquestrador (Swarm, Kubernetes) ou um cofre (Vault, AWS Secrets Manager, Azure Key Vault). No Compose, o secret por arquivo é um bind mount, sem criptografia.</td></tr>
+  <tr><td>Como verificar</td><td>A senha não deve aparecer nas variáveis; o arquivo <code>db_password</code> deve estar listado.</td></tr>
+</tbody></table>
+<pre class="ps">docker inspect --format '{{json .Config.Env}}' meteora-prod-api
+docker exec meteora-prod-api ls /run/secrets</pre></div>
+
+<div class="chk"><div class="h"><span><span class="num">3</span>Limites de recursos definidos</span><span class="tag par">APLICADO NO PROD</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>Sem limites, um vazamento de memória ou um laço de CPU em um container pode derrubar o host e os demais containers. Limites tornam o consumo previsível.</td></tr>
+  <tr><td>Neste projeto</td><td>Prod: <code>deploy.resources.limits</code> com cpus 1.0 e memory 512M para api e postgres. Ajuste conforme a carga medida. Ao estourar a memória, o container é encerrado (OOMKilled, exit code 137). No Node, se preciso, ajuste <code>NODE_OPTIONS=--max-old-space-size</code> para ficar abaixo do limite.</td></tr>
+  <tr><td>Como verificar</td><td>MEM USAGE / LIMIT mostra 512MiB nos containers do prod (o lab não tem limite); <code>mem=536870912</code>, <code>nanocpus=1000000000</code>, <code>oom=false</code>.</td></tr>
+</tbody></table>
+<pre class="ps">docker stats --no-stream
+docker inspect --format 'mem={{.HostConfig.Memory}} nanocpus={{.HostConfig.NanoCpus}} oom={{.State.OOMKilled}}' meteora-prod-api</pre></div>
+
+<div class="chk"><div class="h"><span><span class="num">4</span>Healthcheck configurado</span><span class="tag ap">APLICADO (LAB E PROD)</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>O healthcheck diferencia "processo vivo" de "serviço respondendo": ordena a subida dos serviços (<code>depends_on</code>) e alimenta monitoramento e orquestradores.</td></tr>
+  <tr><td>Neste projeto</td><td>postgres: <code>pg_isready</code>. api: consulta GraphQL leve (<code>{__typename}</code>) com o cabeçalho <code>apollo-require-preflight</code> (necessário pela proteção CSRF), com interval 15 s, timeout 5 s, retries 5 e start_period 20 s. Atenção: o Docker Engine, sozinho, não reinicia um container só por estar unhealthy (a restart policy age quando o processo sai). Quem age sobre esse estado são orquestradores (Swarm, Kubernetes) e ferramentas de monitoramento.</td></tr>
+  <tr><td>Como verificar</td><td>Status healthy; em caso de unhealthy, o Log mostra a saída e o código de cada tentativa.</td></tr>
+</tbody></table>
+<pre class="ps">docker ps --format "table {{.Names}}\t{{.Status}}"
+docker inspect --format '{{.State.Health.Status}}' meteora-prod-api
+docker inspect --format '{{json .State.Health.Log}}' meteora-prod-api</pre></div>
+
+<div class="chk"><div class="h"><span><span class="num">5</span>Log estruturado</span><span class="tag rec">RECOMENDAÇÃO</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>Logs em JSON (um objeto por linha, com nível, horário e contexto) podem ser pesquisados e agregados; texto livre exige expressões regulares.</td></tr>
+  <tr><td>Neste projeto</td><td>Hoje o Nest usa o logger padrão em texto. Para JSON, adicione nestjs-pino à aplicação (<code>npm i nestjs-pino pino-http</code>). É mudança de código, fora do escopo do desafio. Coleta: driver de logging do Docker (fluentd, ou o plugin do Loki) ou um agente que leia os logs dos containers: Fluent Bit/Fluentd, ou Grafana Alloy (o Promtail está descontinuado em favor dele), enviando para o Loki. Já aplicado no prod: rotação de logs (json-file, max-size 10m, max-file 3) para não encher o disco.</td></tr>
+  <tr><td>Como verificar</td><td>Um log estruturado é uma linha JSON válida (começa com <code>{</code>). A configuração de rotação aparece no LogConfig.</td></tr>
+</tbody></table>
+<pre class="ps">docker logs --tail 20 meteora-prod-api
+docker inspect --format '{{json .HostConfig.LogConfig}}' meteora-prod-api</pre></div>
+
+<div class="chk"><div class="h"><span><span class="num">6</span>Usuário sem privilégios</span><span class="tag ap">APLICADO (LAB E PROD)</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>Se o processo for comprometido, rodar como root dentro do container facilita escalar privilégios e atacar o host.</td></tr>
+  <tr><td>Neste projeto</td><td>Todos os estágios herdam <code>USER node</code> (uid 1000) do estágio base, e <code>/app</code> pertence a esse usuário (<code>COPY --chown</code>). Vale para lab e prod. No prod a API recebe também <code>cap_drop: ALL</code> (sem capabilities Linux) e <code>no-new-privileges</code>. A imagem oficial do postgres inicia como root apenas para ajustar permissões e executa o servidor como o usuário postgres.</td></tr>
+  <tr><td>Como verificar</td><td>Esperado: <code>uid=1000(node)</code> nos dois; <code>[ALL] [no-new-privileges:true]</code> apenas no prod.</td></tr>
+</tbody></table>
+<pre class="ps">docker exec meteora-lab-api id
+docker exec meteora-prod-api id
+docker inspect --format '{{.HostConfig.CapDrop}} {{.HostConfig.SecurityOpt}}' meteora-prod-api</pre></div>
+
+<div class="chk"><div class="h"><span><span class="num">7</span>Network isolada</span><span class="tag par">APLICADO NO PROD</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>A bridge padrão não oferece DNS por nome e junta containers sem relação. Redes dedicadas limitam quem fala com quem.</td></tr>
+  <tr><td>Neste projeto</td><td>Lab: rede própria <code>meteora-lab_meteora-net</code> (DNS pelo nome do serviço), sem usar a bridge padrão. Prod: <code>meteora-prod_backend</code> (<code>internal: true</code>, sem saída para fora nem acesso do host) com api, postgres e tools, e <code>meteora-prod_frontend</code> só com a api (porta 3001). O banco do prod não fica acessível pelo host.</td></tr>
+  <tr><td>Como verificar</td><td>Internal = true; <code>docker port</code> do banco do prod sem saída (sem porta publicada). Não use <code>Test-NetConnection</code> na 5432 para isso: com o lab ligado ela responde True.</td></tr>
+</tbody></table>
+<pre class="ps">docker network ls --filter "name=meteora-"
+docker network inspect meteora-prod_backend --format '{{.Internal}}'
+docker port meteora-prod-postgres</pre></div>
+
+<div class="chk"><div class="h"><span><span class="num">8</span>Persistência de dados garantida</span><span class="tag ap">APLICADO (LAB E PROD)</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>O sistema de arquivos do container é descartável. Sem volume, recriar o container apaga o banco.</td></tr>
+  <tr><td>Neste projeto</td><td>Um volume nomeado por ambiente (<code>meteora-lab_postgres_data</code> e <code>meteora-prod_postgres_data</code>) em <code>/var/lib/postgresql/data</code> (no Windows, preferível a uma pasta do NTFS por desempenho e permissões). <code>docker compose down</code> mantém o volume; <code>down -v</code> apaga. Faça backup com <code>pg_dump</code> e restaure em um banco vazio.</td></tr>
+  <tr><td>Como verificar</td><td>Backup do prod, lista de volumes e restauração (em banco vazio; troque pelo nome do container de destino):</td></tr>
+</tbody></table>
+<pre class="ps">docker exec meteora-prod-postgres sh -c "pg_dump -U meteora_user meteora_db &gt; /tmp/backup.sql"
+docker cp meteora-prod-postgres:/tmp/backup.sql .\backup.sql
+docker volume ls --filter "name=meteora-"</pre>
+<pre class="ps"><span class="c"># restauracao (banco de destino vazio)</span>
+docker cp .\backup.sql meteora-lab-postgres:/tmp/backup.sql
+docker exec meteora-lab-postgres sh -c "psql -U meteora_user -d meteora_db -f /tmp/backup.sql"</pre></div>
+
+<div class="chk"><div class="h"><span><span class="num">9</span>Labels e metadados</span><span class="tag ap">APLICADO (LAB E PROD)</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>Labels são pares chave-valor em containers e imagens. Automação e observabilidade (Traefik, Prometheus, cAdvisor, scripts) usam labels para descobrir e agrupar recursos.</td></tr>
+  <tr><td>Neste projeto</td><td>Compose: <code>com.meteora.project</code>, <code>com.meteora.service</code> e <code>com.meteora.env</code> (lab ou production) em cada serviço. Imagem: labels OCI (<code>org.opencontainers.image.title</code> e <code>description</code>) no Dockerfile. Sugestão: acrescentar version e revision (hash do commit) por build args.</td></tr>
+  <tr><td>Como verificar</td><td>O primeiro filtro retorna só o prod; o segundo, as duas APIs (lab e prod); o inspect lista todos os labels.</td></tr>
+</tbody></table>
+<pre class="ps">docker ps --filter "label=com.meteora.env=production"
+docker ps --filter "label=com.meteora.service=api"
+docker inspect --format '{{json .Config.Labels}}' meteora-prod-api</pre></div>
+
+<div class="chk"><div class="h"><span><span class="num">10</span>Teste final local (simular produção)</span><span class="tag par">APLICADO NO PROD</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>Produção difere do desenvolvimento (NODE_ENV, secrets, redes, portas, limites). Testar localmente com o override evita descobrir a diferença só no deploy.</td></tr>
+  <tr><td>Neste projeto</td><td>Parte C deste guia: o segundo arquivo sobrescreve o primeiro, e o prod roda ao lado do lab (nomes distintos). Valide antes com o subcomando <code>config</code>. Critérios de aprovação: testes P5 T1 a T12 e C1 a C3 com o resultado esperado.</td></tr>
+  <tr><td>Como verificar</td><td>Se tudo passar, o ambiente está pronto para seguir para um pipeline de deploy.</td></tr>
+</tbody></table>
+<pre class="ps">docker compose -f docker-compose.yml -f docker-compose.prod.yml config
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build</pre></div>
+
+<div class="chk"><div class="h"><span><span class="num">11</span>Ferramentas de vulnerabilidade e erros de inicialização</span><span class="tag rec">RECOMENDAÇÃO</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>Uma imagem traz centenas de pacotes e novas CVEs surgem todos os dias. Escaneie imagem, dependências e Dockerfile antes de publicar, e saiba interpretar os erros que impedem o container de iniciar.</td></tr>
+  <tr><td>Neste projeto</td><td>Ferramentas na tabela abaixo; o ideal é rodá-las automaticamente no CI a cada build. Leitura dos erros de inicialização: tabela de códigos de saída e mensagens mais comuns, na sequência.</td></tr>
+  <tr><td>Como verificar</td><td>Veja os comandos e as tabelas a seguir.</td></tr>
+</tbody></table></div>
+
+<h3>11.1 Ferramentas para identificar vulnerabilidades</h3>
+<table>
+  <thead><tr><th style="width:16%">Ferramenta</th><th style="width:40%">O que analisa</th><th>Observações</th></tr></thead>
+  <tbody>
+    <tr><td>Docker Scout</td><td>CVEs da imagem e recomendações de imagem base.</td><td>Integrado ao Docker Desktop; alguns recursos pedem login no Docker Hub.</td></tr>
+    <tr><td>Trivy</td><td>CVEs (SO e dependências npm), configurações inseguras e segredos expostos.</td><td>Também analisa arquivos Compose/Dockerfile (subcomando config).</td></tr>
+    <tr><td>Grype</td><td>CVEs de imagens e diretórios.</td><td>Boa para comparar resultados com outro scanner.</td></tr>
+    <tr><td>Hadolint</td><td>Lint do Dockerfile (boas práticas e erros comuns).</td><td>Rodou sem avisos no Dockerfile deste guia.</td></tr>
+    <tr><td>Dockle</td><td>Boas práticas da imagem (CIS Docker): usuário root, segredos, etc.</td><td>Complementa os scanners de CVE.</td></tr>
+    <tr><td>npm audit</td><td>Vulnerabilidades das dependências Node.</td><td>Rode no lab: a tools do prod fica em rede interna, sem internet.</td></tr>
+    <tr><td>Snyk</td><td>Imagem, dependências e código.</td><td>Exige conta e a CLI do Snyk.</td></tr>
+  </tbody>
+</table>
+<pre class="ps"><span class="c"># Docker Scout</span>
+docker scout quickview meteora-api:1.0-prod
+docker scout cves meteora-api:1.0-prod
+docker scout recommendations meteora-api:1.0-prod
+
+<span class="c"># Trivy (imagem e arquivos de configuracao)</span>
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --severity HIGH,CRITICAL meteora-api:1.0-prod
+docker run --rm -v "${PWD}:/work" aquasec/trivy:latest config /work
+
+<span class="c"># Grype e Dockle</span>
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock anchore/grype:latest meteora-api:1.0-prod
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock goodwithtech/dockle:latest meteora-api:1.0-prod
+
+<span class="c"># Hadolint (Dockerfile) e npm audit (dependencias, no lab)</span>
+Get-Content Dockerfile | docker run --rm -i hadolint/hadolint
+docker compose run --rm tools npm audit --omit=dev</pre>
+<ul>
+  <li><b>Como ler o relatório:</b> priorize severidade CRITICAL e HIGH em pacotes que a aplicação realmente usa.</li>
+  <li>Se a CVE tem versão corrigida (<i>fixed version</i>), atualize: reconstrua com <code>docker compose build --pull --no-cache</code> para trazer a base mais recente, ou atualize a dependência npm.</li>
+  <li>CVE sem correção: avalie se o código vulnerável é alcançável no seu uso e registre a exceção; não ignore em silêncio.</li>
+  <li>Vulnerabilidades da imagem base costumam sumir ao atualizar a tag do Node/Alpine; as de dependências se resolvem com <code>npm update</code> ou <code>npm audit fix</code>.</li>
+  <li>Repita o scan após cada correção e automatize no CI.</li>
+</ul>
+
+<h3>11.2 Interpretando erros comuns de inicialização</h3>
+<p class="run"><b>Sequência de diagnóstico</b> (troque prod por lab conforme o ambiente)</p>
+<pre class="ps">docker ps -a --filter "name=meteora-"
+docker logs --tail 100 meteora-prod-api
+docker inspect --format 'exit={{.State.ExitCode}} oom={{.State.OOMKilled}} erro={{.State.Error}}' meteora-prod-api
+docker compose -f docker-compose.yml -f docker-compose.prod.yml config
+docker run --rm -it --entrypoint sh meteora-api:1.0-prod</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>ps -a --filter "name=meteora-"</td><td>Lista também containers parados, com o status de saída (<code>Exited (n)</code>).</td></tr>
+  <tr><td>logs --tail 100 &lt;container&gt;</td><td>Últimas 100 linhas do log: quase sempre a causa está nas últimas linhas.</td></tr>
+  <tr><td>inspect --format 'exit=...'</td><td>Mostra código de saída, se foi morto por falta de memória e a mensagem de erro do Docker.</td></tr>
+  <tr><td>config</td><td>Confere o Compose final (variáveis resolvidas, arquivos mesclados). No lab, rode sem os <code>-f</code>.</td></tr>
+  <tr><td>run --rm -it --entrypoint sh ...</td><td>Abre um shell na imagem para inspecionar arquivos (ex.: <code>ls dist</code>) sem executar o CMD.</td></tr>
+</tbody></table>
+<table>
+  <thead><tr><th style="width:26%">Sintoma ou código</th><th style="width:34%">Significado</th><th>O que fazer</th></tr></thead>
+  <tbody>
+    <tr><td><code>Exited (1)</code> / crash ao subir</td><td>Erro da aplicação (exceção no bootstrap, banco inacessível, variável faltando).</td><td>Leia <code>docker logs &lt;container&gt;</code>. Procure P1001/P1000 (banco) ou <i>Cannot find module</i>.</td></tr>
+    <tr><td><code>Exited (126)</code> / <code>(127)</code></td><td>Comando não executável (126) ou não encontrado (127).</td><td>Confira o CMD, o entrypoint ou o command do Compose e o caminho <code>dist/src/main.js</code>.</td></tr>
+    <tr><td><code>Exited (137)</code> / <code>OOMKilled=true</code></td><td>Processo morto por SIGKILL, geralmente por falta de memória.</td><td>Aumente o limite de memory ou reduza o consumo; veja <code>docker stats</code>.</td></tr>
+    <tr><td><code>Exited (139)</code></td><td>Falha de segmentação: binário nativo incompatível (musl x glibc).</td><td>Teste a base <code>node:22-slim</code>.</td></tr>
+    <tr><td><code>Exited (143)</code></td><td>SIGTERM: parada normal (docker stop / down).</td><td>Normal; não é erro.</td></tr>
+    <tr><td><code>exec format error</code></td><td>Arquitetura da imagem diferente da do host (ex.: arm64 x amd64).</td><td>Reconstrua ou use <code>--platform linux/amd64</code>.</td></tr>
+    <tr><td><code>Restarting (1)</code> em loop</td><td>Crash loop causado por <code>restart: unless-stopped</code>.</td><td>Veja os logs; se necessário, pare o serviço e depure com <code>run</code>.</td></tr>
+    <tr><td><code>(unhealthy)</code></td><td>O healthcheck está falhando.</td><td><code>docker inspect --format '{{json .State.Health.Log}}' &lt;container&gt;</code>.</td></tr>
+    <tr><td><i>Error loading shared library libssl</i></td><td>Falta OpenSSL no Alpine; o Prisma não carrega o engine.</td><td>Mantenha <code>apk add openssl</code> no estágio base.</td></tr>
+    <tr><td><i>Cannot find module 'ts-node'</i> / prisma</td><td>Seed ou migrations executados na imagem final, que não tem dependências de desenvolvimento.</td><td>Use o serviço tools (<code>docker compose run --rm tools ...</code>).</td></tr>
+    <tr><td><i>P1001: Can't reach database server</i></td><td>Banco inacessível: host errado (localhost) ou postgres ainda não saudável.</td><td>Dentro de containers use o host <code>postgres</code> e espere o healthy.</td></tr>
+    <tr><td><i>P1013: invalid domain character in database URL</i></td><td>URL do banco malformada (espaço, quebra de linha ou caractere especial na senha).</td><td>Veja a URL resolvida com <code>docker compose --profile tools config</code>; escape caracteres especiais da senha (ex.: <code>@</code> vira <code>%40</code>).</td></tr>
+    <tr><td><i>P1000: Authentication failed</i></td><td>Usuário ou senha diferentes dos usados na criação do volume.</td><td>Ajuste credenciais ou recrie o volume (<code>down -v</code> em laboratório).</td></tr>
+    <tr><td><i>P3005: schema is not empty</i></td><td>O banco já tem tabelas, mas sem histórico de migrations.</td><td>Em laboratório: <code>migrate reset</code>. Em dados reais: baseline das migrations.</td></tr>
+    <tr><td><code>EADDRINUSE :::3000</code></td><td>A porta já está em uso.</td><td>Libere a porta ou publique outra (<code>ports: "3002:3000"</code>).</td></tr>
+  </tbody>
+</table>
+
+<h3>Checklist final antes de seguir</h3>
+<table>
+  <thead><tr><th style="width:44%">Verificação</th><th>Comando ou evidência</th></tr></thead>
+  <tbody>
+    <tr><td>[ ] Imagens enxutas, com tag fixa</td><td><code>docker images --filter "reference=meteora-*"</code></td></tr>
+    <tr><td>[ ] Sem senha nas variáveis (prod)</td><td><code>docker inspect --format '{{json .Config.Env}}' meteora-prod-api</code></td></tr>
+    <tr><td>[ ] Limites de CPU e memória ativos (prod)</td><td><code>docker stats --no-stream</code></td></tr>
+    <tr><td>[ ] Healthchecks verdes (lab e prod)</td><td><code>docker ps --format "table {{.Names}}\t{{.Status}}"</code></td></tr>
+    <tr><td>[ ] Logs rotacionados (prod)</td><td><code>docker inspect --format '{{json .HostConfig.LogConfig}}' meteora-prod-api</code></td></tr>
+    <tr><td>[ ] Processo sem root</td><td><code>docker exec meteora-prod-api id</code> (uid=1000)</td></tr>
+    <tr><td>[ ] Banco do prod em rede isolada, sem porta no host</td><td><code>docker port meteora-prod-postgres</code> (sem saída)</td></tr>
+    <tr><td>[ ] Dados persistem após down/up (lab)</td><td>Repetir os testes T5 e T6 do lab</td></tr>
+    <tr><td>[ ] Labels presentes</td><td><code>docker ps --filter "label=com.meteora.env=production"</code></td></tr>
+    <tr><td>[ ] Teste local em modo produção aprovado</td><td>Testes P5 T1 a T12 e C1 a C3</td></tr>
+    <tr><td>[ ] Lab e prod coexistindo</td><td><code>docker ps</code> (4 containers healthy)</td></tr>
+    <tr><td>[ ] Imagem sem CVE crítica corrigível</td><td><code>docker scout cves</code> / <code>trivy image</code> (sem CRITICAL/HIGH com correção)</td></tr>
+  </tbody>
+</table>
+
+<!-- ====================================================== 7 -->
+<h2>7. Comandos do dia a dia</h2>
+<table>
+  <thead><tr><th style="width:46%">Comando</th><th>Para que serve</th></tr></thead>
+  <tbody>
+    <tr><td><code>docker compose ps</code></td><td>Estado dos containers do lab (sem <code>-f</code>).</td></tr>
+    <tr><td><code>docker logs -f meteora-lab-api</code></td><td>Acompanha os logs da API do lab (use <code>meteora-prod-api</code> para o prod).</td></tr>
+    <tr><td><code>docker compose stop</code> / <code>start</code></td><td>Para / inicia os containers do lab sem removê-los.</td></tr>
+    <tr><td><code>docker compose restart api</code></td><td>Reinicia apenas a API do lab.</td></tr>
+    <tr><td><code>docker compose up -d --build api</code></td><td>Reconstrói a imagem e recria a API do lab após alterar código ou Dockerfile.</td></tr>
+    <tr><td><code>docker compose --profile tools build</code></td><td>Reconstrói também a imagem de ferramentas.</td></tr>
+    <tr><td><code>docker compose run --rm tools &lt;comando&gt;</code></td><td>Executa migrations, seed ou npm audit em container descartável (lab).</td></tr>
+    <tr><td><code>docker compose down</code> / <code>down -v</code></td><td>Remove containers e rede do lab, mantendo os dados / apagando também o volume.</td></tr>
+    <tr><td><code>docker exec -it meteora-lab-api sh</code></td><td>Abre um shell dentro da API (Alpine usa <code>sh</code>, não <code>bash</code>).</td></tr>
+    <tr><td><code>docker compose config</code></td><td>Mostra o compose do lab já com variáveis resolvidas (depuração).</td></tr>
+    <tr><td><code>docker compose ls</code></td><td>Lista os projetos Compose (meteora-lab e meteora-prod).</td></tr>
+    <tr><td><code>docker system df</code> / <code>docker system prune</code></td><td>Uso de disco do Docker / limpeza de itens não usados (cuidado: prune remove recursos parados).</td></tr>
+  </tbody>
+</table>
+<p>Os equivalentes do prod (com os dois <code>-f</code>) estão na Parte D.</p>
+
+<!-- ====================================================== 8 -->
+<h2 class="np">8. Problemas comuns (troubleshooting)</h2>
+<table>
+  <thead><tr><th style="width:28%">Sintoma</th><th style="width:30%">Causa provável</th><th>Solução</th></tr></thead>
+  <tbody>
+    <tr><td><i>Cannot return null for non-nullable field Seller.name</i></td><td>Defeito do resolver do projeto: o schema declara seller como objeto, mas o método devolve só o texto do nome.</td><td>Consulte sem seller ou remova o método seller do <code>product.resolver.ts</code> e rode <code>docker compose up -d --build api</code>.</td></tr>
+    <tr><td><i>P1013: invalid domain character in database URL</i></td><td>A URL do banco ficou com espaço ou quebra de linha (típico de compose copiado do PDF, que gera algo como <code>@postg res</code>).</td><td>Use o <code>docker-compose.yml</code> fornecido (sem linhas quebradas). Confira com <code>docker compose --profile tools config | Select-String DATABASE_URL</code>: não pode haver espaços.</td></tr>
+    <tr><td><i>failed to read .env: unexpected character "@" in variable name</i></td><td>O comando do PowerShell (<code>@' ... '@ | Set-Content</code>) foi colado dentro do arquivo <code>.env</code>.</td><td>Apague as linhas <code>@'</code> e <code>'@ | Set-Content ...</code> do arquivo, ou recrie com <code>criar-arquivos.ps1</code>. Confira com <code>Get-Content .env</code>.</td></tr>
+    <tr><td><i>target stage "runner" could not be found</i></td><td>O Dockerfile da pasta não é o multi-stage (tem um só estágio).</td><td>Copie o Dockerfile multi-stage fornecido e confira com <code>Select-String -Path Dockerfile -Pattern "AS "</code> (6 estágios).</td></tr>
+    <tr><td><i>This operation has been blocked as a potential CSRF</i> (BAD_REQUEST)</td><td>Apollo Server em production bloqueia o GET do navegador (sem página do Sandbox). É o esperado no prod.</td><td>Use o lab (<code>NODE_ENV=development</code>) para o navegador, ou consulte por POST (<code>Content-Type application/json</code>) ou com o cabeçalho <code>apollo-require-preflight</code>.</td></tr>
+    <tr><td><i>error during connect</i> / <i>Docker daemon is not running</i></td><td>Docker Desktop fechado ou WSL desatualizado.</td><td>Abra o Docker Desktop e aguarde o motor iniciar. Se persistir: <code>wsl --update</code> e reinicie.</td></tr>
+    <tr><td>Porta 5432 em uso (bind failed)</td><td>PostgreSQL instalado no Windows, ou outro container já usando a porta.</td><td>Defina <code>POSTGRES_HOST_PORT=5433</code> no <code>.env</code> e rode <code>docker compose up -d</code>. Achar o processo: <code>netstat -ano | findstr :5432</code>. O prod não publica a 5432.</td></tr>
+    <tr><td>Porta 3000 ou 3001 em uso</td><td>Outro processo ou outro container ocupa a porta.</td><td><code>netstat -ano | findstr :3000</code> e depois <code>taskkill /PID &lt;número&gt; /F</code>. Veja quem usa a porta com <code>docker ps</code>. (<code>lsof</code>/<code>kill</code> do README são comandos de Linux.)</td></tr>
+    <tr><td><i>Container name already in use</i></td><td>Container de outra execução com o mesmo nome.</td><td><code>docker ps -a --filter "name=meteora-"</code>; <code>docker rm -f &lt;nome&gt;</code> ou <code>docker compose down</code> com o projeto correto (<code>-p</code>).</td></tr>
+    <tr><td><i>No such container: meteora-prod-api</i> (docker exec/inspect)</td><td>O prod não está de pé (ou foi encerrado).</td><td>Suba com os dois <code>-f</code> (passos P3 a P5) e confira com <code>docker ps -a --filter "name=meteora-"</code>.</td></tr>
+    <tr><td><i>service "tools" not found</i> / não participa do comando</td><td>O profile tools não foi ativado em um comando que não é <code>run</code>.</td><td>Use <code>--profile tools</code> (ex.: <code>docker compose --profile tools build</code>).</td></tr>
+    <tr><td><i>Cannot find module '/app/dist/main.js'</i></td><td>CMD aponta para o caminho errado.</td><td>Use <code>node dist/src/main.js</code> (confira com <code>docker run --rm -it --entrypoint sh meteora-api:1.0-prod</code>, depois <code>ls dist</code>).</td></tr>
+    <tr><td><i>Cannot find module 'ts-node'</i> ao rodar o seed</td><td>Seed executado no serviço api (imagem final, sem ferramentas de desenvolvimento).</td><td>Use <code>docker compose run --rm tools npx prisma db seed</code>.</td></tr>
+    <tr><td><i>P1001: Can't reach database server at localhost:5432</i></td><td>Foi usado localhost dentro do container em vez do nome do serviço.</td><td>Rode os comandos pelo Compose (<code>run</code>), que já usa o host <code>postgres</code>.</td></tr>
+    <tr><td><i>password authentication failed</i> / P1000</td><td>O volume foi criado antes com outra senha; <code>POSTGRES_*</code> e o secret só valem na primeira inicialização.</td><td>Em laboratório: <code>down -v</code> do ambiente afetado e repita os passos. Em produção: altere a senha dentro do banco.</td></tr>
+    <tr><td><i>yaml: unknown tag !reset / !override</i></td><td>Docker Compose anterior à 2.24.</td><td>Atualize o Docker Desktop e confira com <code>docker compose version</code>.</td></tr>
+    <tr><td><i>permission denied</i> em <code>/run/secrets/db_password</code></td><td>O processo do container não consegue ler o arquivo do secret.</td><td>Garanta que <code>secrets\db_password.txt</code> existe e é legível; recrie com o passo P1 e rode <code>up -d --force-recreate</code>.</td></tr>
+    <tr><td>Container <code>(unhealthy)</code></td><td>O healthcheck falha (API sem responder, banco indisponível).</td><td><code>docker inspect --format '{{json .State.Health.Log}}'</code> e <code>docker logs</code>.</td></tr>
+    <tr><td><code>npm ci</code> falha por lock fora de sincronia</td><td><code>package.json</code> e <code>package-lock.json</code> divergem.</td><td>Troque <code>npm ci</code> por <code>npm install</code> no estágio deps e reconstrua.</td></tr>
+    <tr><td>Erro ao baixar binários do Prisma (binaries.prisma.sh)</td><td>Rede, proxy ou VPN bloqueando o download no build.</td><td>Tente outra rede ou desative VPN/proxy temporariamente e repita o build.</td></tr>
+    <tr><td><i>no space left on device</i></td><td>Disco do Docker cheio (imagens, cache de build e volumes antigos).</td><td><code>docker system df</code> para ver; <code>docker system prune</code> (cuidado) ou <code>docker builder prune</code>.</td></tr>
+    <tr><td>Alterei o código e nada mudou</td><td>A imagem antiga continua em uso.</td><td>Lab: <code>docker compose up -d --build api</code>. Prod: o mesmo com os dois <code>-f</code>.</td></tr>
+    <tr><td>CORS bloqueando um front-end</td><td>O <code>main.ts</code> fixa origin <code>http://localhost:5173</code> (não lê <code>CORS_ORIGIN</code>, apesar do README).</td><td>Não afeta os testes no <code>/graphql</code>. Para outro front-end, altere o <code>main.ts</code> e reconstrua a imagem.</td></tr>
+  </tbody>
+</table>
+
+<!-- ====================================================== 9 -->
+<h2>9. Conceitos importantes</h2>
+<table class="kv">
+  <thead><tr><th>Conceito</th><th>Resumo</th></tr></thead>
+  <tbody>
+    <tr><td>Imagem x container</td><td>Imagem é o modelo imutável (receita pronta); container é uma instância em execução dessa imagem.</td></tr>
+    <tr><td>Multi-stage build</td><td>Vários FROM em um Dockerfile. Cada estágio faz uma etapa e só o último vira a imagem final, que fica sem ferramentas de build.</td></tr>
+    <tr><td>Projeto Compose (name)</td><td>Nome que agrupa containers, redes e volumes de uma execução e prefixa seus nomes. Projetos diferentes não se misturam: base da separação lab x prod.</td></tr>
+    <tr><td>Override de Compose (-f)</td><td>Vários arquivos mesclados na ordem; o último sobrescreve o anterior. As tags <code>!reset</code> e <code>!override</code> removem ou substituem blocos herdados.</td></tr>
+    <tr><td>Camadas e cache</td><td>Cada instrução gera uma camada. Copiar primeiro o <code>package*.json</code> permite reaproveitar a instalação de dependências quando só o código muda.</td></tr>
+    <tr><td>Rede e DNS interno</td><td>No Compose, cada serviço é alcançável pelo seu nome dentro da rede. Por isso a API usa o host <code>postgres</code>. Rede internal não tem saída nem acesso do host.</td></tr>
+    <tr><td>Volume nomeado</td><td>Armazenamento gerenciado pelo Docker, independente do ciclo de vida do container. Garante a persistência do banco.</td></tr>
+    <tr><td>Profiles do Compose</td><td>Serviços marcados com profiles só entram nos comandos quando o profile é ativado ou o serviço é executado explicitamente (caso do tools).</td></tr>
+    <tr><td>Healthcheck + depends_on</td><td>O healthcheck informa quando o serviço está pronto; <code>depends_on</code> com <code>service_healthy</code> faz a API esperar o banco.</td></tr>
+    <tr><td>Secrets</td><td>Dados sensíveis entregues ao container como arquivos em <code>/run/secrets</code>, fora das variáveis de ambiente.</td></tr>
+    <tr><td>CSRF no Apollo Server</td><td>Proteção contra requisições forjadas por navegador: GET e POST "simples" são bloqueados sem cabeçalho de preflight.</td></tr>
+  </tbody>
+</table>
+
+<!-- ====================================================== 10 -->
+<h2>10. Referências</h2>
+<table>
+  <thead><tr><th style="width:36%">Assunto</th><th>Link</th></tr></thead>
+  <tbody>
+    <tr><td>NestJS</td><td>https://docs.nestjs.com/</td></tr>
+    <tr><td>Docker: build de imagens Node.js</td><td>https://docs.docker.com/language/nodejs/build-images/</td></tr>
+    <tr><td>Docker: builds multi-stage</td><td>https://docs.docker.com/build/building/multi-stage/</td></tr>
+    <tr><td>Imagem oficial do PostgreSQL</td><td>https://hub.docker.com/_/postgres</td></tr>
+    <tr><td>Docker Compose</td><td>https://docs.docker.com/compose/</td></tr>
+    <tr><td>Compose: secrets</td><td>https://docs.docker.com/compose/how-tos/use-secrets/</td></tr>
+    <tr><td>Compose: merge de arquivos (!reset, !override)</td><td>https://docs.docker.com/reference/compose-file/merge/</td></tr>
+    <tr><td>Apollo Server: proteção CSRF</td><td>https://www.apollographql.com/docs/apollo-server/security/cors/</td></tr>
+    <tr><td>Prisma Migrate</td><td>https://www.prisma.io/docs/concepts/components/prisma-migrate</td></tr>
+    <tr><td>Prisma: seed do banco</td><td>https://www.prisma.io/docs/guides/database/seed-database</td></tr>
+    <tr><td>Docker Scout</td><td>https://docs.docker.com/scout/</td></tr>
+    <tr><td>Trivy</td><td>https://trivy.dev/</td></tr>
+    <tr><td>Hadolint</td><td>https://github.com/hadolint/hadolint</td></tr>
+    <tr><td>Projeto</td><td>https://github.com/viniciosneves/fiap-docker-desafio</td></tr>
+  </tbody>
+</table>
+
+</body>
+</html>

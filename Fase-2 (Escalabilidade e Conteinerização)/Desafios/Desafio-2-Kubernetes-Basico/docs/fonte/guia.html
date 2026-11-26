@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Desafio 2 - Kubernetes Básico (KIND + Minikube)</title>
+<style>
+  @page {
+    size: A4;
+    margin: 17mm 13mm 15mm 13mm;
+    @top-left { content: "Desafio 2 - Kubernetes Básico (KIND + Minikube)"; font: 7.5pt "Segoe UI", Arial, sans-serif; color: #64748b; vertical-align: bottom; padding-bottom: 3mm; }
+    @bottom-left { content: "Windows 11 + Docker Desktop (WSL 2) | execução via PowerShell"; font: 7.5pt "Segoe UI", Arial, sans-serif; color: #64748b; vertical-align: top; padding-top: 3mm; }
+    @bottom-right { content: "Página " counter(page); font: 7.5pt "Segoe UI", Arial, sans-serif; color: #64748b; vertical-align: top; padding-top: 3mm; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.5pt; line-height: 1.45; color: #1f2937; margin: 0; }
+  h1.title { font-size: 22pt; color: #0f172a; margin: 0 0 4px; }
+  .subtitle { font-size: 10.5pt; color: #334155; margin: 0 0 6px; }
+  .meta { font-size: 8.5pt; color: #64748b; border-bottom: 3px solid #326ce5; padding-bottom: 8px; margin-bottom: 12px; }
+  h2 { font-size: 14pt; color: #326ce5; border-bottom: 2px solid #326ce5; padding-bottom: 2px; margin: 18px 0 8px; break-after: avoid; }
+  h2.np { break-before: page; margin-top: 0; }
+  h3 { font-size: 11pt; color: #1e3a8a; margin: 14px 0 6px; break-after: avoid; }
+  p { margin: 5px 0; }
+  ul { margin: 4px 0 6px; padding-left: 18px; }
+  li { margin: 2px 0; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.6pt; background: #eef2ff; color: #1e293b; padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.1pt; line-height: 1.38; background: #0f172a; color: #e2e8f0; padding: 8px 10px; border-radius: 6px; margin: 4px 0 8px; white-space: pre-wrap; word-break: break-word; }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  pre .c { color: #94a3b8; }
+  pre.ps { break-inside: avoid; }
+  .file { margin: 6px 0 8px; }
+  .fname { font: 700 8pt Consolas, monospace; background: #326ce5; color: #fff; display: inline-block; padding: 2px 8px; border-radius: 5px 5px 0 0; }
+  .file pre { margin-top: 0; border-top-left-radius: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 8.7pt; }
+  th { background: #326ce5; color: #fff; text-align: left; padding: 4px 6px; font-weight: 600; }
+  td { border-bottom: 1px solid #e2e8f0; padding: 4px 6px; vertical-align: top; }
+  tr { break-inside: avoid; }
+  tbody tr:nth-child(even) td { background: #f8fafc; }
+  table.cmd td:first-child { width: 33%; font-family: Consolas, monospace; font-size: 8.1pt; color: #0f172a; word-break: break-word; }
+  table.cmd th:first-child { width: 33%; }
+  table.tests td:first-child { width: 6%; font-weight: 700; color: #326ce5; }
+  table.tests td:nth-child(2) { width: 30%; }
+  table.kv td:first-child { width: 24%; font-weight: 600; }
+  .run { font-size: 8.5pt; color: #475569; margin: 2px 0 5px; }
+  .run b { color: #326ce5; }
+  .step { display: flex; align-items: center; gap: 8px; margin: 16px 0 4px; break-after: avoid; }
+  .step .n { flex: 0 0 auto; min-width: 30px; height: 26px; padding: 0 6px; border-radius: 13px; background: #326ce5; color: #fff; font-weight: 700; font-size: 9pt; display: flex; align-items: center; justify-content: center; }
+  .step.m .n { background: #7c3aed; }
+  .step.r .n { background: #16a34a; }
+  .step.e .n { background: #f59e0b; }
+  .step.a .n { background: #475569; }
+  .step h4 { margin: 0; font-size: 11.5pt; color: #0f172a; }
+  .part { display: flex; align-items: center; gap: 10px; background: #eff6ff; border-left: 6px solid #326ce5; padding: 8px 12px; margin: 12px 0 8px; break-after: avoid; }
+  .part .L { font-size: 18pt; font-weight: 800; color: #326ce5; }
+  .part .t { font-size: 12.5pt; font-weight: 700; color: #0f172a; }
+  .part .s { font-size: 8.8pt; color: #475569; }
+  .part.m { background: #f5f3ff; border-left-color: #7c3aed; } .part.m .L { color: #7c3aed; }
+  .part.d { background: #f1f5f9; border-left-color: #475569; } .part.d .L { color: #475569; }
+  .part.e { background: #fffbeb; border-left-color: #f59e0b; } .part.e .L { color: #d97706; }
+  .note { border-left: 4px solid #f59e0b; background: #fffbeb; padding: 6px 10px; font-size: 8.7pt; margin: 8px 0; break-inside: avoid; border-radius: 0 4px 4px 0; }
+  .note.info { border-left-color: #326ce5; background: #eff6ff; }
+  .note.ok { border-left-color: #16a34a; background: #f0fdf4; }
+  .note.warn { border-left-color: #dc2626; background: #fef2f2; }
+  .expected { font-size: 8.7pt; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 4px; padding: 5px 8px; margin: 4px 0 8px; break-inside: avoid; }
+  .expected b { color: #15803d; }
+  .chk { border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 10px 2px; margin: 10px 0; break-inside: avoid; }
+  .chk .h { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 10.5pt; color: #0f172a; margin-bottom: 4px; }
+  .chk .h .num { color: #326ce5; margin-right: 6px; }
+  .tag { font-size: 7.3pt; font-weight: 700; padding: 2px 9px; border-radius: 10px; color: #fff; white-space: nowrap; }
+  .tag.ap { background: #16a34a; } .tag.rec { background: #f59e0b; } .tag.par { background: #0ea5e9; }
+  .chk table { margin: 0 0 4px; }
+  .chk td:first-child { width: 17%; font-weight: 600; color: #475569; }
+  .chk tbody tr:nth-child(even) td { background: none; }
+  .diagram { margin: 8px 0 10px; break-inside: avoid; }
+  .diagram svg { width: 100%; height: auto; display: block; }
+  .caption { font-size: 8pt; color: #64748b; text-align: center; margin-top: 2px; }
+  .two { display: flex; gap: 10px; } .two > div { flex: 1; }
+  .nobreak { break-inside: avoid; }
+  svg text { font-family: "Segoe UI", Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- ====================================================== CAPA / 1 -->
+<h1 class="title">Desafio Kubernetes: cluster local com KIND e Minikube</h1>
+<p class="subtitle">Cluster multi-nó, frontend NGINX (3 réplicas) e backend Redis com ConfigMap, Secret, requests/limits, probes e Services.
+KIND como ambiente principal e Minikube como trilha de aprendizagem. Execução via PowerShell no Windows 11.</p>
+<p class="meta">Enunciado: FIAP - Aula 5 (Probes e Health Checks) | Kit: pasta <code>infra/</code> deste desafio | Atividade individual (não vale nota)</p>
+
+<h2>1. Objetivo e visão geral</h2>
+<p>O desafio pede um ambiente Kubernetes local com <b>múltiplos nós</b> e a implantação de uma arquitetura web simples:
+um <b>servidor web (frontend, NGINX)</b> e um <b>serviço de cache (backend, Redis)</b>. O foco é praticar os objetos centrais do
+Kubernetes: Deployment, Service, ConfigMap, Secret, requests/limits e probes. Este guia monta o cluster de duas formas, com
+<b>os mesmos manifestos</b>:</p>
+<ul>
+  <li><b>KIND (Kubernetes in Docker) - ambiente principal (Parte B):</b> o que o enunciado pede, com <code>kind-config.yaml</code> declarativo (1 control-plane + 2 workers) e acesso pelo navegador em <code>http://localhost:8080</code>.</li>
+  <li><b>Minikube - trilha de aprendizagem (Parte C):</b> o mesmo deploy em um cluster Minikube de 3 nós, explorando recursos didáticos (dashboard, addons, <code>minikube service</code>, <code>minikube node</code>).</li>
+</ul>
+
+<table>
+  <thead><tr><th style="width:42%">Requisito do desafio</th><th>Como foi atendido</th></tr></thead>
+  <tbody>
+    <tr><td>Passo 1: <code>kind-config.yaml</code> com 1 control-plane e pelo menos 2 workers; validar com <code>kubectl get nodes</code></td><td><code>infra/kind-config.yaml</code> cria o cluster <code>desafio2</code> com 3 nós; teste T1 confirma os 3 nós <code>Ready</code>.</td></tr>
+    <tr><td>Passo 2: imagens públicas do Docker Hub (nginx e redis)</td><td><code>nginx:1.27-alpine</code> (frontend) e <code>redis:7.4-alpine</code> (backend), com tag fixa.</td></tr>
+    <tr><td>ConfigMap com <code>index.html</code> customizado, montado como volume no NGINX</td><td>ConfigMap <code>frontend-html</code> montado em <code>/usr/share/nginx/html</code>. Um segundo ConfigMap (<code>frontend-nginx-conf</code>) traz a configuração do servidor (SSI, <code>/healthz</code>, cabeçalho <code>X-Pod-Name</code>).</td></tr>
+    <tr><td>Secret com senha de acesso ao backend, injetada como variável de ambiente</td><td>Secret <code>backend-secret</code> injetado como <code>REDIS_PASSWORD</code> no Redis (que passa a exigir senha) e como <code>BACKEND_PASSWORD</code> no NGINX.</td></tr>
+    <tr><td>Passo 3: Deployments do frontend e do backend; frontend com 3 réplicas</td><td><code>frontend</code> com <code>replicas: 3</code>, espalhadas entre os nós (<code>topologySpreadConstraints</code>) e protegidas por um PodDisruptionBudget; <code>backend</code> com 1 réplica.</td></tr>
+    <tr><td>Requests e limits de CPU e memória em todos os containers</td><td>NGINX: 50m/32Mi a 200m/128Mi. Redis: 50m/64Mi a 250m/128Mi, com <code>--maxmemory 96mb</code> abaixo do limite.</td></tr>
+    <tr><td>Liveness e readiness probes no frontend</td><td>Readiness em <code>GET /</code> (página servida) e liveness em <code>GET /healthz</code> (processo vivo). O backend também tem probes.</td></tr>
+    <tr><td>Passo 4: Service ClusterIP para o backend, acessível via DNS nativo</td><td>Service <code>backend</code> (ClusterIP, 6379). Testes T8 e T9: DNS <code>backend.desafio2.svc.cluster.local</code> e <code>AUTH</code>/<code>PING</code> a partir de um pod do frontend.</td></tr>
+    <tr><td>Expor o frontend para o host (NodePort + mapeamento do KIND, ou Ingress)</td><td>Service NodePort <code>30080</code>, mapeado pelo KIND para <code>http://localhost:8080</code>. Ingress opcional na Parte E (<code>http://localhost:8081</code>).</td></tr>
+    <tr><td>Critério: manifestos organizados, <code>kubectl apply -f .</code> e página no navegador</td><td>Pasta <code>infra/k8s/</code> com arquivos numerados na ordem de criação; um único <code>kubectl apply -f .</code> sobe tudo.</td></tr>
+    <tr><td>Opcional: deletar um worker ou pods e provar que a aplicação continua disponível</td><td>Testes de resiliência R1 a R4: exclusão de pod, <code>drain</code> de nó, falha abrupta de nó e exclusão de nó, com monitor de disponibilidade.</td></tr>
+  </tbody>
+</table>
+
+<div class="note info"><b>Shell:</b> todos os comandos são executados no <b>PowerShell</b> (Windows PowerShell 5.1 ou PowerShell 7+). Cada passo traz a indicação
+"Executar em". Use <code>curl.exe</code> (com <code>.exe</code>): no PowerShell 5.1, <code>curl</code> sozinho é um apelido do <code>Invoke-WebRequest</code>, que tem outra sintaxe.</div>
+<div class="note"><b>Aspas e vírgulas no PowerShell:</b> argumentos com vírgula (<code>a,b</code>) ou chaves (<code>{...}</code>) precisam estar entre <b>aspas simples</b>, senão o PowerShell os interpreta (array ou bloco de script).
+Por isso este guia escreve, por exemplo, <code>-o 'custom-columns=...'</code> e <code>-o jsonpath='{...}'</code>. Dentro de <code>sh -c '...'</code>, uma aspa simples literal é escrita dobrada (<code>''</code>).</div>
+
+<!-- ====================================================== 2 -->
+<h2>2. KIND x Minikube e topologia do cluster</h2>
+<p>Os dois rodam o Kubernetes dentro de containers do Docker Desktop: cada <b>nó</b> do cluster é um container. A diferença está na
+forma de criar e operar o cluster. Os <b>manifestos da aplicação são idênticos</b> nos dois; muda apenas como o frontend chega ao navegador.</p>
+
+<table>
+  <thead><tr><th style="width:20%">Item</th><th style="width:40%">KIND (principal)</th><th>Minikube (aprendizagem)</th></tr></thead>
+  <tbody>
+    <tr><td>Nome do cluster</td><td><code>desafio2</code></td><td>perfil <code>desafio2-minikube</code></td></tr>
+    <tr><td>Contexto do kubectl</td><td><code>kind-desafio2</code></td><td><code>desafio2-minikube</code></td></tr>
+    <tr><td>Como os nós rodam</td><td>Containers Docker (imagem <code>kindest/node</code>)</td><td>Containers Docker (driver <code>docker</code>, imagem <code>kicbase</code>)</td></tr>
+    <tr><td>Nós</td><td>1 control-plane + 2 workers, definidos no <code>kind-config.yaml</code>. O control-plane tem taint e não recebe pods da aplicação.</td><td>3 nós via <code>--nodes=3</code>. O nó principal (control-plane) também recebe pods.</td></tr>
+    <tr><td>Configuração</td><td>Arquivo declarativo (<code>kind-config.yaml</code>)</td><td>Flags do <code>minikube start</code></td></tr>
+    <tr><td>Acesso ao frontend</td><td><code>http://localhost:8080</code> (extraPortMappings para o NodePort 30080)</td><td><code>minikube service ... --url</code> (túnel, porta aleatória) ou <code>kubectl port-forward</code> na 8090</td></tr>
+    <tr><td>Ingress (opcional)</td><td>ingress-nginx do KIND em <code>http://localhost:8081</code></td><td>addon <code>ingress</code> + <code>minikube tunnel</code> em <code>http://127.0.0.1</code></td></tr>
+    <tr><td>Destaques</td><td>Leve, rápido de criar e destruir, muito usado em CI e em testes de múltiplos nós</td><td>Dashboard web, addons (metrics-server, ingress), <code>minikube ssh</code> e <code>minikube node</code></td></tr>
+    <tr><td>Remover</td><td><code>kind delete cluster --name desafio2</code></td><td><code>minikube delete -p desafio2-minikube</code></td></tr>
+  </tbody>
+</table>
+<p>Nomes e portas diferentes permitem ter os dois clusters criados ao mesmo tempo. O <code>kubectl</code> fala com um de cada vez: confira sempre o
+<b>contexto atual</b> (<code>kubectl config current-context</code>) antes de aplicar manifestos.</p>
+
+<h3>2.1 Topologia do ambiente KIND (principal)</h3>
+<div class="diagram">
+<svg viewBox="0 0 900 500" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#334155"/></marker>
+  <marker id="ao" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#d97706"/></marker></defs>
+  <rect x="4" y="4" width="892" height="492" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="18" y="25" font-size="13" font-weight="700" fill="#0f172a">Windows 11 (host) - cluster KIND "desafio2" (contexto kind-desafio2)</text>
+  <!-- host -->
+  <rect x="16" y="60" width="168" height="90" rx="8" fill="#fff" stroke="#0f172a"/>
+  <text x="100" y="81" text-anchor="middle" font-size="12" font-weight="700">PowerShell</text>
+  <text x="100" y="99" text-anchor="middle" font-size="10">kind create cluster</text>
+  <text x="100" y="115" text-anchor="middle" font-size="10">kubectl apply -f .</text>
+  <text x="100" y="135" text-anchor="middle" font-size="9.5" fill="#64748b">API: 127.0.0.1:&lt;porta&gt;</text>
+  <rect x="16" y="170" width="168" height="80" rx="8" fill="#fff" stroke="#326ce5" stroke-width="1.5"/>
+  <text x="100" y="194" text-anchor="middle" font-size="12" font-weight="700">Navegador / curl.exe</text>
+  <text x="100" y="213" text-anchor="middle" font-size="11" fill="#326ce5">http://localhost:8080</text>
+  <text x="100" y="231" text-anchor="middle" font-size="9.5" fill="#64748b">Ingress opcional: :8081</text>
+  <rect x="16" y="278" width="168" height="70" rx="8" fill="#fff" stroke="#94a3b8"/>
+  <text x="100" y="299" text-anchor="middle" font-size="11.5" font-weight="700">kubeconfig</text>
+  <text x="100" y="317" text-anchor="middle" font-size="10">%USERPROFILE%\.kube\config</text>
+  <text x="100" y="334" text-anchor="middle" font-size="10" fill="#64748b">contexto kind-desafio2</text>
+  <rect x="16" y="376" width="168" height="96" rx="8" fill="#fff" stroke="#94a3b8"/>
+  <text x="100" y="396" text-anchor="middle" font-size="11.5" font-weight="700">Kit do desafio</text>
+  <text x="100" y="414" text-anchor="middle" font-size="10">infra\kind-config.yaml</text>
+  <text x="100" y="430" text-anchor="middle" font-size="10">infra\k8s\00..08-*.yaml</text>
+  <text x="100" y="446" text-anchor="middle" font-size="10">infra\extras\ingress-*.yaml</text>
+  <text x="100" y="462" text-anchor="middle" font-size="9.5" fill="#64748b">(mesmos YAML no Minikube)</text>
+  <!-- docker desktop -->
+  <rect x="200" y="38" width="688" height="448" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-dasharray="5 4"/>
+  <text x="214" y="56" font-size="11.5" font-weight="700" fill="#4338ca">Docker Desktop (WSL 2) - rede Docker "kind": cada nó do cluster é um container</text>
+  <!-- control plane -->
+  <rect x="212" y="66" width="212" height="206" rx="8" fill="#fff" stroke="#326ce5" stroke-width="1.5"/>
+  <rect x="212" y="66" width="212" height="24" rx="8" fill="#326ce5"/>
+  <text x="318" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">desafio2-control-plane</text>
+  <text x="224" y="108" font-size="10">kube-apiserver · etcd</text>
+  <text x="224" y="123" font-size="10">scheduler · controller-manager</text>
+  <text x="224" y="141" font-size="10" fill="#b91c1c">taint: sem pods da aplicação</text>
+  <text x="224" y="163" font-size="10" font-weight="700">extraPortMappings</text>
+  <text x="224" y="179" font-size="10">127.0.0.1:8080 → 30080 (NodePort)</text>
+  <text x="224" y="195" font-size="10">127.0.0.1:8081 → 80 (Ingress)</text>
+  <text x="224" y="215" font-size="10">label ingress-ready=true</text>
+  <text x="224" y="258" font-size="9" fill="#64748b">kubelet · kube-proxy · kindnet</text>
+  <!-- worker -->
+  <rect x="438" y="66" width="212" height="206" rx="8" fill="#fff" stroke="#326ce5" stroke-width="1.5"/>
+  <rect x="438" y="66" width="212" height="24" rx="8" fill="#326ce5"/>
+  <text x="544" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">desafio2-worker</text>
+  <rect x="452" y="100" width="184" height="38" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="544" y="116" text-anchor="middle" font-size="10.5" font-weight="700">pod frontend (nginx)</text>
+  <text x="544" y="131" text-anchor="middle" font-size="9">readiness GET / · liveness /healthz</text>
+  <rect x="452" y="146" width="184" height="38" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="544" y="162" text-anchor="middle" font-size="10.5" font-weight="700">pod frontend (nginx)</text>
+  <text x="544" y="177" text-anchor="middle" font-size="9">ConfigMaps montados como volume</text>
+  <rect x="452" y="192" width="184" height="38" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="544" y="208" text-anchor="middle" font-size="10.5" font-weight="700">pod backend (redis)</text>
+  <text x="544" y="223" text-anchor="middle" font-size="9">:6379 · senha do Secret</text>
+  <text x="450" y="258" font-size="9" fill="#64748b">kubelet · kube-proxy · kindnet</text>
+  <!-- worker2 -->
+  <rect x="664" y="66" width="212" height="206" rx="8" fill="#fff" stroke="#326ce5" stroke-width="1.5"/>
+  <rect x="664" y="66" width="212" height="24" rx="8" fill="#326ce5"/>
+  <text x="770" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">desafio2-worker2</text>
+  <rect x="678" y="100" width="184" height="38" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="770" y="116" text-anchor="middle" font-size="10.5" font-weight="700">pod frontend (nginx)</text>
+  <text x="770" y="131" text-anchor="middle" font-size="9">env BACKEND_HOST / _PASSWORD</text>
+  <text x="770" y="168" text-anchor="middle" font-size="9.5" fill="#475569">Exemplo de distribuição: o scheduler</text>
+  <text x="770" y="182" text-anchor="middle" font-size="9.5" fill="#475569">espalha as 3 réplicas entre os workers</text>
+  <text x="770" y="196" text-anchor="middle" font-size="9.5" fill="#475569">(topologySpreadConstraints). O pod</text>
+  <text x="770" y="210" text-anchor="middle" font-size="9.5" fill="#475569">do backend pode cair em qualquer worker.</text>
+  <text x="676" y="258" font-size="9" fill="#64748b">kubelet · kube-proxy · kindnet</text>
+  <!-- services -->
+  <rect x="212" y="288" width="664" height="84" rx="8" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="544" y="366" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">Services · namespace desafio2 (kube-proxy programa as regras em todos os nós)</text>
+  <rect x="226" y="298" width="312" height="44" rx="6" fill="#fff" stroke="#f59e0b"/>
+  <text x="382" y="316" text-anchor="middle" font-size="10.5" font-weight="700">svc/frontend · NodePort 30080 → :80</text>
+  <text x="382" y="332" text-anchor="middle" font-size="9.5">seleciona app=frontend (3 endpoints prontos)</text>
+  <rect x="550" y="298" width="312" height="44" rx="6" fill="#fff" stroke="#f59e0b"/>
+  <text x="706" y="316" text-anchor="middle" font-size="10.5" font-weight="700">svc/backend · ClusterIP :6379 (interno)</text>
+  <text x="706" y="332" text-anchor="middle" font-size="9.5">DNS: backend.desafio2.svc.cluster.local</text>
+  <!-- config -->
+  <rect x="212" y="386" width="664" height="88" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="226" y="404" font-size="11" font-weight="700" fill="#6d28d9">Objetos de configuração (guardados no etcd, entregues aos pods pelo kubelet)</text>
+  <rect x="226" y="414" width="152" height="48" rx="6" fill="#fff" stroke="#7c3aed"/>
+  <text x="302" y="432" text-anchor="middle" font-size="9.8" font-weight="700">ConfigMap frontend-html</text>
+  <text x="302" y="449" text-anchor="middle" font-size="9">volume /usr/share/nginx/html</text>
+  <rect x="388" y="414" width="152" height="48" rx="6" fill="#fff" stroke="#7c3aed"/>
+  <text x="464" y="432" text-anchor="middle" font-size="9.8" font-weight="700">ConfigMap ...-nginx-conf</text>
+  <text x="464" y="449" text-anchor="middle" font-size="9">volume /etc/nginx/conf.d</text>
+  <rect x="550" y="414" width="152" height="48" rx="6" fill="#fff" stroke="#dc2626"/>
+  <text x="626" y="432" text-anchor="middle" font-size="9.8" font-weight="700">Secret backend-secret</text>
+  <text x="626" y="449" text-anchor="middle" font-size="9">env no redis e no nginx</text>
+  <rect x="712" y="414" width="150" height="48" rx="6" fill="#fff" stroke="#16a34a"/>
+  <text x="787" y="432" text-anchor="middle" font-size="9.8" font-weight="700">PDB frontend</text>
+  <text x="787" y="449" text-anchor="middle" font-size="9">minAvailable: 2</text>
+  <!-- arrows -->
+  <line x1="184" y1="105" x2="210" y2="112" stroke="#334155" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+  <line x1="184" y1="205" x2="210" y2="180" stroke="#334155" stroke-width="1.6" marker-end="url(#ar)"/>
+  <line x1="382" y1="298" x2="500" y2="274" stroke="#d97706" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#ao)"/>
+  <line x1="420" y1="298" x2="740" y2="274" stroke="#d97706" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#ao)"/>
+  <line x1="640" y1="298" x2="600" y2="274" stroke="#d97706" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#ao)"/>
+</svg>
+<div class="caption">Requisição: navegador → localhost:8080 → porta 30080 do nó control-plane → Service frontend → um dos 3 pods NGINX (em qualquer worker).</div>
+</div>
+
+<h3>2.2 Topologia do ambiente Minikube (aprendizagem)</h3>
+<div class="diagram">
+<svg viewBox="0 0 900 380" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#334155"/></marker></defs>
+  <rect x="4" y="4" width="892" height="372" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="18" y="25" font-size="13" font-weight="700" fill="#0f172a">Windows 11 (host) - perfil Minikube "desafio2-minikube" (contexto desafio2-minikube)</text>
+  <rect x="16" y="60" width="168" height="96" rx="8" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="100" y="80" text-anchor="middle" font-size="12" font-weight="700">Navegador / curl.exe</text>
+  <text x="100" y="98" text-anchor="middle" font-size="10" fill="#7c3aed">http://127.0.0.1:&lt;porta&gt;</text>
+  <text x="100" y="114" text-anchor="middle" font-size="9.5" fill="#64748b">(minikube service --url)</text>
+  <text x="100" y="131" text-anchor="middle" font-size="10" fill="#7c3aed">http://localhost:8090</text>
+  <text x="100" y="146" text-anchor="middle" font-size="9.5" fill="#64748b">(kubectl port-forward)</text>
+  <rect x="16" y="176" width="168" height="84" rx="8" fill="#fff" stroke="#0f172a"/>
+  <text x="100" y="196" text-anchor="middle" font-size="12" font-weight="700">PowerShell</text>
+  <text x="100" y="214" text-anchor="middle" font-size="10">minikube start --nodes=3</text>
+  <text x="100" y="230" text-anchor="middle" font-size="10">minikube service / tunnel</text>
+  <text x="100" y="246" text-anchor="middle" font-size="10">minikube dashboard</text>
+  <rect x="16" y="280" width="168" height="82" rx="8" fill="#fff" stroke="#94a3b8"/>
+  <text x="100" y="300" text-anchor="middle" font-size="11.5" font-weight="700">Túnel do Minikube</text>
+  <text x="100" y="318" text-anchor="middle" font-size="9.5">driver docker no Windows:</text>
+  <text x="100" y="333" text-anchor="middle" font-size="9.5">o NodePort não fica exposto</text>
+  <text x="100" y="348" text-anchor="middle" font-size="9.5">direto; o comando abre o túnel</text>
+  <rect x="200" y="38" width="688" height="330" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-dasharray="5 4"/>
+  <text x="214" y="56" font-size="11.5" font-weight="700" fill="#6d28d9">Docker Desktop (WSL 2) - rede Docker "desafio2-minikube": 3 nós (containers)</text>
+  <!-- nodes -->
+  <rect x="212" y="66" width="212" height="176" rx="8" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+  <rect x="212" y="66" width="212" height="24" rx="8" fill="#7c3aed"/>
+  <text x="318" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">desafio2-minikube</text>
+  <text x="224" y="106" font-size="10">control-plane (API, etcd, scheduler)</text>
+  <text x="224" y="121" font-size="10" fill="#15803d">sem taint: também recebe pods</text>
+  <rect x="226" y="132" width="184" height="36" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="318" y="155" text-anchor="middle" font-size="10.5" font-weight="700">pod frontend (nginx)</text>
+  <text x="224" y="190" font-size="9.5" fill="#475569">addons: storage-provisioner,</text>
+  <text x="224" y="204" font-size="9.5" fill="#475569">default-storageclass (+ dashboard,</text>
+  <text x="224" y="218" font-size="9.5" fill="#475569">metrics-server, ingress se ativados)</text>
+  <rect x="438" y="66" width="212" height="176" rx="8" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+  <rect x="438" y="66" width="212" height="24" rx="8" fill="#7c3aed"/>
+  <text x="544" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">desafio2-minikube-m02</text>
+  <rect x="452" y="104" width="184" height="36" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="544" y="127" text-anchor="middle" font-size="10.5" font-weight="700">pod frontend (nginx)</text>
+  <rect x="452" y="150" width="184" height="36" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="544" y="173" text-anchor="middle" font-size="10.5" font-weight="700">pod backend (redis)</text>
+  <text x="450" y="230" font-size="9" fill="#64748b">worker · kubelet · kube-proxy · kindnet</text>
+  <rect x="664" y="66" width="212" height="176" rx="8" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+  <rect x="664" y="66" width="212" height="24" rx="8" fill="#7c3aed"/>
+  <text x="770" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">desafio2-minikube-m03</text>
+  <rect x="678" y="104" width="184" height="36" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="770" y="127" text-anchor="middle" font-size="10.5" font-weight="700">pod frontend (nginx)</text>
+  <text x="770" y="168" text-anchor="middle" font-size="9.5" fill="#475569">Exemplo: uma réplica por nó,</text>
+  <text x="770" y="182" text-anchor="middle" font-size="9.5" fill="#475569">incluindo o control-plane</text>
+  <text x="676" y="230" font-size="9" fill="#64748b">worker · kubelet · kube-proxy · kindnet</text>
+  <rect x="212" y="256" width="664" height="100" rx="8" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="226" y="274" font-size="11" font-weight="700" fill="#b45309">Mesmos manifestos de infra\k8s: namespace desafio2, ConfigMaps, Secret, Deployments, Services, PDB</text>
+  <rect x="226" y="284" width="312" height="60" rx="6" fill="#fff" stroke="#f59e0b"/>
+  <text x="382" y="303" text-anchor="middle" font-size="10.5" font-weight="700">svc/frontend · NodePort 30080</text>
+  <text x="382" y="319" text-anchor="middle" font-size="9.5">acesso: minikube service frontend --url</text>
+  <text x="382" y="334" text-anchor="middle" font-size="9.5">ou Ingress (addon) + minikube tunnel</text>
+  <rect x="550" y="284" width="312" height="60" rx="6" fill="#fff" stroke="#f59e0b"/>
+  <text x="706" y="303" text-anchor="middle" font-size="10.5" font-weight="700">svc/backend · ClusterIP :6379</text>
+  <text x="706" y="319" text-anchor="middle" font-size="9.5">backend.desafio2.svc.cluster.local</text>
+  <text x="706" y="334" text-anchor="middle" font-size="9.5">(somente dentro do cluster)</text>
+  <line x1="184" y1="108" x2="224" y2="300" stroke="#334155" stroke-width="1.6" marker-end="url(#ar2)"/>
+</svg>
+</div>
+
+<!-- ====================================================== 3 -->
+<h2>3. Objetos Kubernetes do desafio</h2>
+<p>Todos os objetos ficam no namespace <code>desafio2</code>. Os arquivos são numerados para que <code>kubectl apply -f .</code> os processe na ordem
+certa (o kubectl lê a pasta em ordem alfabética, e o namespace precisa existir antes dos demais).</p>
+<div class="diagram">
+<svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#334155"/></marker>
+    <marker id="a3b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#326ce5"/></marker>
+  </defs>
+  <rect x="4" y="4" width="892" height="292" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="16" y="22" font-size="11.5" font-weight="700" fill="#0f172a">namespace desafio2</text>
+  <!-- frontend row -->
+  <rect x="16" y="34" width="170" height="44" rx="6" fill="#f5f3ff" stroke="#7c3aed"/>
+  <text x="101" y="52" text-anchor="middle" font-size="10" font-weight="700">ConfigMap frontend-html</text>
+  <text x="101" y="68" text-anchor="middle" font-size="9">index.html</text>
+  <rect x="16" y="88" width="170" height="44" rx="6" fill="#f5f3ff" stroke="#7c3aed"/>
+  <text x="101" y="106" text-anchor="middle" font-size="10" font-weight="700">ConfigMap frontend-nginx-conf</text>
+  <text x="101" y="122" text-anchor="middle" font-size="9">default.conf (SSI, /healthz)</text>
+  <rect x="250" y="56" width="180" height="64" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="340" y="76" text-anchor="middle" font-size="10.5" font-weight="700">Deployment frontend</text>
+  <text x="340" y="92" text-anchor="middle" font-size="9">replicas: 3 · nginx:1.27-alpine</text>
+  <text x="340" y="107" text-anchor="middle" font-size="9">probes · requests/limits</text>
+  <rect x="490" y="40" width="160" height="26" rx="5" fill="#fff" stroke="#16a34a"/>
+  <text x="570" y="57" text-anchor="middle" font-size="9.5">pod frontend-xxxxx-1</text>
+  <rect x="490" y="72" width="160" height="26" rx="5" fill="#fff" stroke="#16a34a"/>
+  <text x="570" y="89" text-anchor="middle" font-size="9.5">pod frontend-xxxxx-2</text>
+  <rect x="490" y="104" width="160" height="26" rx="5" fill="#fff" stroke="#16a34a"/>
+  <text x="570" y="121" text-anchor="middle" font-size="9.5">pod frontend-xxxxx-3</text>
+  <rect x="490" y="140" width="160" height="26" rx="5" fill="#ecfdf5" stroke="#16a34a" stroke-dasharray="4 3"/>
+  <text x="570" y="157" text-anchor="middle" font-size="9.5">PDB frontend (min 2)</text>
+  <rect x="712" y="56" width="174" height="64" rx="6" fill="#fff7ed" stroke="#f59e0b"/>
+  <text x="799" y="76" text-anchor="middle" font-size="10.5" font-weight="700">Service frontend</text>
+  <text x="799" y="92" text-anchor="middle" font-size="9">NodePort 30080 → 80</text>
+  <text x="799" y="107" text-anchor="middle" font-size="9">← host (localhost:8080)</text>
+  <!-- backend row -->
+  <rect x="16" y="200" width="170" height="54" rx="6" fill="#fef2f2" stroke="#dc2626"/>
+  <text x="101" y="220" text-anchor="middle" font-size="10" font-weight="700">Secret backend-secret</text>
+  <text x="101" y="237" text-anchor="middle" font-size="9">REDIS_PASSWORD</text>
+  <rect x="250" y="196" width="180" height="64" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="340" y="216" text-anchor="middle" font-size="10.5" font-weight="700">Deployment backend</text>
+  <text x="340" y="232" text-anchor="middle" font-size="9">replicas: 1 · redis:7.4-alpine</text>
+  <text x="340" y="247" text-anchor="middle" font-size="9">--requirepass $(REDIS_PASSWORD)</text>
+  <rect x="490" y="212" width="160" height="30" rx="5" fill="#fff" stroke="#dc2626"/>
+  <text x="570" y="231" text-anchor="middle" font-size="9.5">pod backend-xxxxx</text>
+  <rect x="712" y="196" width="174" height="64" rx="6" fill="#fff7ed" stroke="#f59e0b"/>
+  <text x="799" y="216" text-anchor="middle" font-size="10.5" font-weight="700">Service backend</text>
+  <text x="799" y="232" text-anchor="middle" font-size="9">ClusterIP 6379</text>
+  <text x="799" y="247" text-anchor="middle" font-size="9">só dentro do cluster</text>
+  <!-- arrows -->
+  <line x1="186" y1="56" x2="248" y2="74" stroke="#7c3aed" stroke-width="1.4" marker-end="url(#a3)"/>
+  <line x1="186" y1="110" x2="248" y2="98" stroke="#7c3aed" stroke-width="1.4" marker-end="url(#a3)"/>
+  <text x="196" y="88" font-size="9" fill="#6d28d9">volume</text>
+  <line x1="186" y1="218" x2="248" y2="222" stroke="#dc2626" stroke-width="1.4" marker-end="url(#a3)"/>
+  <line x1="150" y1="200" x2="270" y2="122" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#a3)"/>
+  <text x="196" y="180" font-size="9" fill="#b91c1c">env</text>
+  <line x1="430" y1="88" x2="488" y2="85" stroke="#334155" stroke-width="1.4" marker-end="url(#a3)"/>
+  <text x="436" y="80" font-size="9" fill="#334155">cria</text>
+  <line x1="430" y1="228" x2="488" y2="227" stroke="#334155" stroke-width="1.4" marker-end="url(#a3)"/>
+  <line x1="712" y1="88" x2="652" y2="85" stroke="#d97706" stroke-width="1.4" marker-end="url(#a3)"/>
+  <line x1="712" y1="228" x2="652" y2="227" stroke="#d97706" stroke-width="1.4" marker-end="url(#a3)"/>
+  <path d="M650,118 C700,150 760,160 790,194" fill="none" stroke="#326ce5" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#a3b)"/>
+  <text x="664" y="166" font-size="9" fill="#326ce5">DNS backend:6379 (AUTH)</text>
+</svg>
+</div>
+
+<table>
+  <thead><tr><th style="width:31%">Arquivo (infra/k8s)</th><th style="width:20%">Objeto</th><th>Papel no desafio</th></tr></thead>
+  <tbody>
+    <tr><td><code>00-namespace.yaml</code></td><td>Namespace</td><td>Isola os objetos do desafio; apagar o namespace remove tudo de uma vez.</td></tr>
+    <tr><td><code>01-configmap-frontend-html.yaml</code></td><td>ConfigMap</td><td><code>index.html</code> customizado ("rodando no Kubernetes"), montado como volume no NGINX.</td></tr>
+    <tr><td><code>02-configmap-frontend-nginx.yaml</code></td><td>ConfigMap</td><td><code>default.conf</code> do NGINX: SSI (nome do pod na página), cabeçalho <code>X-Pod-Name</code> e <code>/healthz</code>.</td></tr>
+    <tr><td><code>03-secret-backend.yaml</code></td><td>Secret</td><td>Senha de acesso ao Redis (<code>REDIS_PASSWORD</code>), injetada como variável de ambiente.</td></tr>
+    <tr><td><code>04-deployment-backend.yaml</code></td><td>Deployment</td><td>Redis com senha, requests/limits, probes e contexto de segurança (não-root).</td></tr>
+    <tr><td><code>05-service-backend.yaml</code></td><td>Service (ClusterIP)</td><td>Endereço interno estável do backend: <code>backend.desafio2.svc.cluster.local:6379</code>.</td></tr>
+    <tr><td><code>06-deployment-frontend.yaml</code></td><td>Deployment</td><td>NGINX com 3 réplicas, ConfigMaps como volume, Secret como env, probes, requests/limits, spread entre nós.</td></tr>
+    <tr><td><code>07-service-frontend.yaml</code></td><td>Service (NodePort)</td><td>Expõe o frontend na porta 30080 dos nós (KIND: <code>localhost:8080</code>).</td></tr>
+    <tr><td><code>08-pdb-frontend.yaml</code></td><td>PodDisruptionBudget</td><td>Garante no mínimo 2 pods do frontend durante manutenções (<code>kubectl drain</code>).</td></tr>
+    <tr><td><code>../kind-config.yaml</code></td><td>Cluster (KIND)</td><td>Não é objeto do Kubernetes: é lido pelo <code>kind</code>. Fica fora da pasta <code>k8s/</code> por isso.</td></tr>
+    <tr><td><code>../extras/ingress-frontend.yaml</code></td><td>Ingress</td><td>Opcional (Parte E). Fora de <code>k8s/</code> porque exige um Ingress Controller instalado.</td></tr>
+    <tr><td><code>../extras/metrics-server-kind-patch.yaml</code></td><td>Patch (JSON Patch)</td><td>Opcional (passo K6.1). Ajusta o metrics-server para os certificados autoassinados do KIND.</td></tr>
+  </tbody>
+</table>
+
+<!-- ====================================================== 4 -->
+<h2>4. Fluxo geral dos passos</h2>
+<p>O guia tem cinco partes: <b>A</b> (preparação, comum), <b>B</b> (KIND, principal), <b>C</b> (Minikube, aprendizagem), <b>D</b> (resumo operacional
+KIND x Minikube) e <b>E</b> (Ingress, opcional). Faça a Parte B inteira antes da C. Se o computador tiver pouca memória, remova o cluster KIND (passo K8)
+antes de criar o do Minikube.</p>
+
+<h3>4.1 Fluxo do ambiente KIND (Parte B)</h3>
+<div class="diagram">
+<svg viewBox="0 0 900 96" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="f1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#64748b"/></marker></defs>
+  <g font-size="10" text-anchor="middle">
+    <rect x="2" y="6" width="100" height="62" rx="7" fill="#dbeafe" stroke="#326ce5"/><text x="52" y="22" font-weight="700" fill="#326ce5">Passo K1</text><text x="52" y="38">Criar cluster</text><text x="52" y="56" font-size="8.5" fill="#475569">kind create</text>
+    <rect x="114" y="6" width="100" height="62" rx="7" fill="#dbeafe" stroke="#326ce5"/><text x="164" y="22" font-weight="700" fill="#326ce5">Passo K2</text><text x="164" y="38">Validar nós</text><text x="164" y="56" font-size="8.5" fill="#475569">get nodes</text>
+    <rect x="226" y="6" width="100" height="62" rx="7" fill="#ffedd5" stroke="#ea580c"/><text x="276" y="22" font-weight="700" fill="#ea580c">Passo K3</text><text x="276" y="38">Aplicar YAML</text><text x="276" y="56" font-size="8.5" fill="#475569">apply -f .</text>
+    <rect x="338" y="6" width="100" height="62" rx="7" fill="#ffedd5" stroke="#ea580c"/><text x="388" y="22" font-weight="700" fill="#ea580c">Passo K4</text><text x="388" y="38">Rollout</text><text x="388" y="56" font-size="8.5" fill="#475569">rollout status</text>
+    <rect x="450" y="6" width="100" height="62" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="500" y="22" font-weight="700" fill="#16a34a">Passo K5</text><text x="500" y="38">Navegador</text><text x="500" y="56" font-size="8.5" fill="#475569">localhost:8080</text>
+    <rect x="562" y="6" width="100" height="62" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="612" y="22" font-weight="700" fill="#16a34a">Passo K6</text><text x="612" y="38">Testes</text><text x="612" y="56" font-size="8.5" fill="#475569">T1 a T13</text>
+    <rect x="674" y="6" width="100" height="62" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="724" y="22" font-weight="700" fill="#16a34a">Passo K7</text><text x="724" y="38">Resiliência</text><text x="724" y="56" font-size="8.5" fill="#475569">R1 a R4</text>
+    <rect x="786" y="6" width="100" height="62" rx="7" fill="#e2e8f0" stroke="#475569"/><text x="836" y="22" font-weight="700" fill="#475569">Passo K8</text><text x="836" y="38">Encerrar</text><text x="836" y="56" font-size="8.5" fill="#475569">kind delete</text>
+  </g>
+  <g stroke="#64748b" stroke-width="1.5" marker-end="url(#f1)">
+    <line x1="102" y1="37" x2="112" y2="37"/><line x1="214" y1="37" x2="224" y2="37"/><line x1="326" y1="37" x2="336" y2="37"/><line x1="438" y1="37" x2="448" y2="37"/><line x1="550" y1="37" x2="560" y2="37"/><line x1="662" y1="37" x2="672" y2="37"/><line x1="774" y1="37" x2="784" y2="37"/>
+  </g>
+  <text x="450" y="88" text-anchor="middle" font-size="9" fill="#64748b">azul = cluster | laranja = deploy da aplicação | verde = acesso e validação | cinza = limpeza (antes: Passos 0 a 2, preparação)</text>
+</svg>
+</div>
+
+<h3>4.2 Fluxo do ambiente Minikube (Parte C)</h3>
+<div class="diagram">
+<svg viewBox="0 0 900 96" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="f2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#64748b"/></marker></defs>
+  <g font-size="10" text-anchor="middle">
+    <rect x="2" y="6" width="100" height="62" rx="7" fill="#ede9fe" stroke="#7c3aed"/><text x="52" y="22" font-weight="700" fill="#7c3aed">Passo M1</text><text x="52" y="38">Criar cluster</text><text x="52" y="56" font-size="8.5" fill="#475569">start --nodes=3</text>
+    <rect x="114" y="6" width="100" height="62" rx="7" fill="#ede9fe" stroke="#7c3aed"/><text x="164" y="22" font-weight="700" fill="#7c3aed">Passo M2</text><text x="164" y="38">Validar nós</text><text x="164" y="56" font-size="8.5" fill="#475569">get nodes</text>
+    <rect x="226" y="6" width="100" height="62" rx="7" fill="#ffedd5" stroke="#ea580c"/><text x="276" y="22" font-weight="700" fill="#ea580c">Passo M3</text><text x="276" y="38">Aplicar YAML</text><text x="276" y="56" font-size="8.5" fill="#475569">mesmos arquivos</text>
+    <rect x="338" y="6" width="100" height="62" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="388" y="22" font-weight="700" fill="#16a34a">Passo M4</text><text x="388" y="38">Acessar</text><text x="388" y="56" font-size="8.5" fill="#475569">service --url</text>
+    <rect x="450" y="6" width="100" height="62" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="500" y="22" font-weight="700" fill="#16a34a">Passo M5</text><text x="500" y="38">Testes</text><text x="500" y="56" font-size="8.5" fill="#475569">T1 a T13</text>
+    <rect x="562" y="6" width="100" height="62" rx="7" fill="#ede9fe" stroke="#7c3aed"/><text x="612" y="22" font-weight="700" fill="#7c3aed">Passo M6</text><text x="612" y="38">Explorar</text><text x="612" y="56" font-size="8.5" fill="#475569">dashboard, top</text>
+    <rect x="674" y="6" width="100" height="62" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="724" y="22" font-weight="700" fill="#16a34a">Passo M7</text><text x="724" y="38">Resiliência</text><text x="724" y="56" font-size="8.5" fill="#475569">minikube node</text>
+    <rect x="786" y="6" width="100" height="62" rx="7" fill="#e2e8f0" stroke="#475569"/><text x="836" y="22" font-weight="700" fill="#475569">Passo M8</text><text x="836" y="38">Encerrar</text><text x="836" y="56" font-size="8.5" fill="#475569">stop / delete</text>
+  </g>
+  <g stroke="#64748b" stroke-width="1.5" marker-end="url(#f2)">
+    <line x1="102" y1="37" x2="112" y2="37"/><line x1="214" y1="37" x2="224" y2="37"/><line x1="326" y1="37" x2="336" y2="37"/><line x1="438" y1="37" x2="448" y2="37"/><line x1="550" y1="37" x2="560" y2="37"/><line x1="662" y1="37" x2="672" y2="37"/><line x1="774" y1="37" x2="784" y2="37"/>
+  </g>
+  <text x="450" y="88" text-anchor="middle" font-size="9" fill="#64748b">roxo = recursos do Minikube | laranja = deploy da aplicação | verde = acesso e validação | cinza = limpeza</text>
+</svg>
+</div>
+
+<!-- ====================================================== 5 / PARTE A -->
+<h2 style="break-before: page; margin-top:0">5. Passo a passo detalhado (PowerShell)</h2>
+<div class="part"><span class="L">A</span><div><div class="t">Parte A: Preparação (comum aos dois ambientes)</div><div class="s">Passos 0, 1 e 2: pré-requisitos, pasta do kit e leitura dos manifestos</div></div></div>
+
+<div class="step a"><span class="n">0</span><h4>Pré-requisitos no Windows 11</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell (como administrador apenas para o <code>wsl --install</code>)</p>
+<ul>
+  <li>Ative a virtualização na BIOS/UEFI (Intel VT-x ou AMD-V), caso ainda não esteja ativa.</li>
+  <li>Se o WSL 2 e o Docker Desktop já estão instalados (Desafio 1), pule para a instalação do kubectl, do KIND e do Minikube.</li>
+</ul>
+<pre class="ps">wsl --install
+winget install -e --id Docker.DockerDesktop</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>wsl --install</td><td>Instala o WSL 2 com uma distribuição Linux padrão. Exige PowerShell como administrador e reinicialização.</td></tr>
+  <tr><td>winget install -e --id Docker.DockerDesktop</td><td>Instala o Docker Desktop pelo gerenciador de pacotes do Windows (<code>-e</code> = id exato). Deixe marcada a opção <i>Use WSL 2</i>, abra o aplicativo e aguarde o motor ficar em execução.</td></tr>
+</tbody></table>
+<p>Instale as três ferramentas de linha de comando do desafio e <b>feche e reabra o PowerShell</b> para atualizar o PATH:</p>
+<pre class="ps">winget install -e --id Kubernetes.kubectl
+winget install -e --id Kubernetes.kind
+winget install -e --id Kubernetes.minikube</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>Kubernetes.kubectl</td><td>Cliente oficial do Kubernetes: envia comandos e manifestos para a API do cluster (KIND ou Minikube).</td></tr>
+  <tr><td>Kubernetes.kind</td><td>Cria clusters Kubernetes em que cada nó é um container Docker. Ferramenta principal deste desafio.</td></tr>
+  <tr><td>Kubernetes.minikube</td><td>Cria clusters locais para aprendizagem (Parte C), com addons e comandos auxiliares.</td></tr>
+</tbody></table>
+<p>Confira tudo em um PowerShell comum:</p>
+<pre class="ps">docker version
+kubectl version --client
+kind version
+minikube version
+docker info --format 'CPUs: {{.NCPU}}  Memoria: {{.MemTotal}} bytes'</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>docker version</td><td>Mostra cliente e servidor (Engine). Se a parte <i>Server</i> der erro, o Docker Desktop não está em execução.</td></tr>
+  <tr><td>kubectl version --client</td><td>Mostra a versão do kubectl sem tentar falar com um cluster (ainda não existe nenhum).</td></tr>
+  <tr><td>kind version / minikube version</td><td>Confirmam que as ferramentas estão instaladas e no PATH.</td></tr>
+  <tr><td>docker info --format '...'</td><td>Mostra quantas CPUs e quanta memória o Docker Desktop (WSL 2) tem disponíveis. O KIND roda bem com 2 CPUs e 4 GB; o Minikube com 3 nós de 2 GB precisa de cerca de 7 GB livres.</td></tr>
+</tbody></table>
+<div class="note">Os comandos deste guia foram escritos para o kind 0.2x/0.3x, o Minikube 1.3x e o kubectl 1.3x. Versões mais novas aceitam a mesma sintaxe. Para dar mais memória ao WSL 2,
+crie ou edite <code>%USERPROFILE%\.wslconfig</code> (seção <code>[wsl2]</code>, <code>memory=8GB</code>, <code>processors=4</code>) e rode <code>wsl --shutdown</code>.</div>
+
+<div class="step a"><span class="n">1</span><h4>Abrir a pasta do kit</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta <code>infra</code> do desafio</p>
+<pre class="ps">cd "D:\devops\FIAP-6DCLT-DevOps-e-Arquitetura-Cloud\Fase-2 (Escalabilidade e Conteinerização)\Desafios\Desafio-2-Kubernetes-Basico\infra"
+Get-ChildItem -Recurse -Name</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>cd "&lt;caminho&gt;\infra"</td><td>Entra na pasta do kit. Ajuste o caminho se o repositório estiver em outro lugar. As aspas são obrigatórias por causa dos espaços e parênteses no nome da pasta.</td></tr>
+  <tr><td>Get-ChildItem -Recurse -Name</td><td>Lista os arquivos do kit. Devem aparecer <code>kind-config.yaml</code>, a pasta <code>k8s</code> com 9 arquivos (00 a 08) e a pasta <code>extras</code>.</td></tr>
+</tbody></table>
+<pre>infra/
+├── kind-config.yaml               # cluster KIND: 1 control-plane + 2 workers, portas 8080 e 8081
+├── k8s/                           # manifestos da aplicação (KIND e Minikube)
+│   ├── 00-namespace.yaml
+│   ├── 01-configmap-frontend-html.yaml
+│   ├── 02-configmap-frontend-nginx.yaml
+│   ├── 03-secret-backend.yaml
+│   ├── 04-deployment-backend.yaml
+│   ├── 05-service-backend.yaml
+│   ├── 06-deployment-frontend.yaml
+│   ├── 07-service-frontend.yaml
+│   └── 08-pdb-frontend.yaml
+└── extras/
+    ├── ingress-frontend.yaml      # opcional (Parte E)
+    └── metrics-server-kind-patch.yaml  # opcional (passo K6.1)</pre>
+<div class="note">Use os arquivos do kit em vez de copiar o texto deste PDF: ao copiar de um PDF, a indentação do YAML (que define a estrutura) pode se perder e
+gerar erros como <code>error converting YAML to JSON</code> ou <code>mapping values are not allowed in this context</code>.</div>
+
+<div class="step a"><span class="n">2</span><h4>Conhecer os arquivos do kit</h4></div>
+<p>Leia cada arquivo antes de aplicar. As tabelas explicam as partes mais importantes.</p>
+
+<h3>2.1 kind-config.yaml (cluster KIND)</h3>
+<!--@file kind-config.yaml-->
+<table class="cmd"><thead><tr><th>Parte do arquivo</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>kind: Cluster / apiVersion: kind.x-k8s.io/v1alpha4</td><td>Formato do arquivo de configuração do KIND (não é um objeto do Kubernetes; por isso não vai para a pasta <code>k8s</code>).</td></tr>
+  <tr><td>name: desafio2</td><td>Nome do cluster. Gera o contexto <code>kind-desafio2</code> e os containers <code>desafio2-control-plane</code>, <code>desafio2-worker</code> e <code>desafio2-worker2</code>.</td></tr>
+  <tr><td>nodes: role: control-plane / worker</td><td>1 nó de controle (API, etcd, scheduler) e 2 nós de trabalho, onde rodam os pods da aplicação. Atende ao Passo 1 do enunciado.</td></tr>
+  <tr><td>extraPortMappings 30080 → 8080</td><td>Publica a porta 30080 do container do control-plane na porta 8080 do Windows. Como o Service NodePort abre a 30080 em todos os nós, o navegador alcança o frontend em <code>localhost:8080</code>.</td></tr>
+  <tr><td>extraPortMappings 80 → 8081</td><td>Reservado para o Ingress Controller (Parte E). Sem o controller, a porta fica sem resposta, o que é normal.</td></tr>
+  <tr><td>listenAddress: "127.0.0.1"</td><td>Publica as portas só no próprio computador (não na rede local). Boa prática para laboratório.</td></tr>
+  <tr><td>kubeadmConfigPatches: node-labels ingress-ready=true</td><td>Rótulo exigido pelo manifesto do ingress-nginx para KIND, que agenda o controller no nó com as portas mapeadas.</td></tr>
+</tbody></table>
+<div class="note warn">Os <code>extraPortMappings</code> só valem na <b>criação</b> do cluster. Se o cluster foi criado sem o arquivo, ou se você mudar as portas, é preciso apagá-lo e criá-lo de novo.</div>
+
+<h3>2.2 Namespace e ConfigMaps</h3>
+<!--@file k8s/00-namespace.yaml-->
+<!--@file k8s/01-configmap-frontend-html.yaml-->
+<!--@file k8s/02-configmap-frontend-nginx.yaml-->
+<table class="cmd"><thead><tr><th>Parte do arquivo</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>kind: Namespace / name: desafio2</td><td>Cria um espaço de nomes isolado. Todos os demais objetos declaram <code>namespace: desafio2</code>.</td></tr>
+  <tr><td>labels: app.kubernetes.io/*</td><td>Rótulos recomendados pelo Kubernetes (nome, componente, parte de). Permitem filtrar com <code>-l</code>.</td></tr>
+  <tr><td>data: index.html: |</td><td>Cada chave do <code>data</code> vira um arquivo quando o ConfigMap é montado como volume. O <code>|</code> preserva as quebras de linha.</td></tr>
+  <tr><td>&lt;!--# echo var="hostname" --&gt;</td><td>Instrução SSI do NGINX: troca o trecho pelo nome do pod que respondeu. Mostra no navegador qual das 3 réplicas atendeu.</td></tr>
+  <tr><td>default.conf: ssi on</td><td>Liga o processamento SSI no servidor.</td></tr>
+  <tr><td>add_header X-Pod-Name $hostname always</td><td>Devolve o nome do pod em um cabeçalho HTTP. Usado no teste de balanceamento (T13) e no monitor de disponibilidade.</td></tr>
+  <tr><td>location = /healthz</td><td>Endpoint leve que responde <code>ok</code> sem ler arquivos: alvo da liveness probe.</td></tr>
+</tbody></table>
+
+<h3>2.3 Secret do backend</h3>
+<!--@file k8s/03-secret-backend.yaml-->
+<table class="cmd"><thead><tr><th>Parte do arquivo</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>type: Opaque</td><td>Secret genérico de chave e valor.</td></tr>
+  <tr><td>stringData: REDIS_PASSWORD</td><td>Permite escrever o valor em texto; o Kubernetes grava em base64 no campo <code>data</code>. Base64 é codificação, <b>não criptografia</b>: quem pode ler o Secret lê a senha.</td></tr>
+  <tr><td>kubectl create secret generic ... --from-literal</td><td>Forma recomendada fora do laboratório: cria o Secret direto no cluster, sem gravar a senha em arquivo versionado.</td></tr>
+</tbody></table>
+
+<h3>2.4 Deployment e Service do backend (Redis)</h3>
+<!--@file k8s/04-deployment-backend.yaml-->
+<!--@file k8s/05-service-backend.yaml-->
+<table class="cmd"><thead><tr><th>Parte do arquivo</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>selector.matchLabels: app: backend</td><td>Liga o Deployment aos pods que ele cria (rótulo do <code>template</code>). O Service usa o mesmo rótulo para achar os pods.</td></tr>
+  <tr><td>env: valueFrom.secretKeyRef</td><td>Injeta a chave <code>REDIS_PASSWORD</code> do Secret como variável de ambiente do container (requisito do enunciado).</td></tr>
+  <tr><td>args: --requirepass $(REDIS_PASSWORD)</td><td>O Kubernetes troca <code>$(REDIS_PASSWORD)</code> pelo valor da variável antes de iniciar o container. O Redis passa a recusar comandos sem <code>AUTH</code>.</td></tr>
+  <tr><td>--maxmemory 96mb / allkeys-lru</td><td>Limita o cache abaixo do limite do container (128Mi) e descarta as chaves menos usadas, evitando que o pod seja morto por falta de memória (OOMKilled).</td></tr>
+  <tr><td>resources.requests / limits</td><td><b>Requests</b>: quanto o scheduler reserva no nó para o pod. <b>Limits</b>: teto; acima da CPU o container é limitado, acima da memória é encerrado.</td></tr>
+  <tr><td>readinessProbe exec: redis-cli ping</td><td>O pod só entra no Service quando o Redis responde <code>PONG</code> com a senha.</td></tr>
+  <tr><td>livenessProbe tcpSocket: redis</td><td>Se a porta 6379 parar de aceitar conexões, o kubelet reinicia o container.</td></tr>
+  <tr><td>securityContext (pod e container)</td><td>Roda como usuário 999 (não-root), sem escalar privilégios, sem capabilities, com sistema de arquivos somente leitura e perfil seccomp padrão.</td></tr>
+  <tr><td>volumes: emptyDir em /data</td><td>Área de escrita do Redis. Laboratório: os dados somem se o pod for recriado (ver checklist, item 11).</td></tr>
+  <tr><td>Service type: ClusterIP / port 6379</td><td>IP virtual interno e nome DNS estável para o backend. Não é acessível de fora do cluster (requisito do Passo 4).</td></tr>
+</tbody></table>
+
+<h3>2.5 Deployment, Service e PDB do frontend (NGINX)</h3>
+<!--@file k8s/06-deployment-frontend.yaml-->
+<table class="cmd"><thead><tr><th>Parte do arquivo</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>replicas: 3</td><td>Mantém sempre 3 pods do NGINX. Se um pod ou nó cair, o controlador cria outro (requisito do Passo 3).</td></tr>
+  <tr><td>strategy: maxUnavailable 0 / maxSurge 1</td><td>Na atualização, sobe 1 pod novo, espera ficar pronto e só então remove 1 antigo: nunca há menos de 3 pods prontos.</td></tr>
+  <tr><td>topologySpreadConstraints (kubernetes.io/hostname)</td><td>Pede ao scheduler que espalhe as réplicas entre os nós (diferença máxima de 1). <code>ScheduleAnyway</code> agenda mesmo que só um nó esteja disponível.</td></tr>
+  <tr><td>env BACKEND_HOST / BACKEND_PORT</td><td>Endereço do backend pelo DNS do Kubernetes (<code>&lt;service&gt;.&lt;namespace&gt;.svc.cluster.local</code>).</td></tr>
+  <tr><td>env BACKEND_PASSWORD (secretKeyRef)</td><td>A mesma senha do Secret, para o frontend conseguir se autenticar no Redis (teste T9).</td></tr>
+  <tr><td>readinessProbe GET / (a cada 5 s)</td><td>Pronto para receber tráfego? Enquanto falhar, o pod sai dos endpoints do Service, mas não é reiniciado.</td></tr>
+  <tr><td>livenessProbe GET /healthz (a cada 10 s)</td><td>Está vivo? Após 3 falhas seguidas o kubelet reinicia o container. <code>initialDelaySeconds</code> dá tempo para o NGINX subir.</td></tr>
+  <tr><td>volumeMounts html / nginx-conf (readOnly)</td><td>Monta os ConfigMaps como pastas, somente leitura. Montando a pasta inteira (e não com <code>subPath</code>), uma edição do ConfigMap chega aos pods em cerca de 1 minuto.</td></tr>
+</tbody></table>
+<!--@file k8s/07-service-frontend.yaml-->
+<!--@file k8s/08-pdb-frontend.yaml-->
+<table class="cmd"><thead><tr><th>Parte do arquivo</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>type: NodePort / nodePort: 30080</td><td>Abre a porta 30080 em todos os nós e encaminha para a porta 80 dos pods <code>app=frontend</code>. A faixa permitida é 30000 a 32767.</td></tr>
+  <tr><td>targetPort: http</td><td>Aponta para a porta nomeada <code>http</code> do container (80). Usar o nome evita repetir números.</td></tr>
+  <tr><td>PodDisruptionBudget minAvailable: 2</td><td>Em interrupções voluntárias (<code>kubectl drain</code>), o Kubernetes só despeja um pod do frontend se continuarem pelo menos 2 disponíveis.</td></tr>
+</tbody></table>
+
+<!-- ====================================================== PARTE B -->
+<div class="part" style="break-before: page;"><span class="L">B</span><div><div class="t">Parte B: Ambiente KIND (principal)</div><div class="s">Passos K1 a K8: criar o cluster, aplicar os manifestos, acessar, testar, provar a resiliência e encerrar</div></div></div>
+
+<div class="step"><span class="n">K1</span><h4>Criar o cluster multi-nó</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta <code>infra</code> (Docker Desktop em execução)</p>
+<pre class="ps">kind create cluster --config kind-config.yaml
+kubectl cluster-info --context kind-desafio2</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>kind create cluster</td><td>Baixa a imagem <code>kindest/node</code> (na primeira vez), cria um container por nó, inicializa o control-plane com kubeadm e junta os workers. Leva de 1 a 3 minutos.</td></tr>
+  <tr><td>--config kind-config.yaml</td><td>Usa o arquivo com o nome, os 3 nós e os mapeamentos de porta. Sem ele, o KIND cria 1 nó só e sem portas publicadas.</td></tr>
+  <tr><td>kubectl cluster-info --context kind-desafio2</td><td>Mostra o endereço da API (<code>https://127.0.0.1:&lt;porta&gt;</code>) e do CoreDNS. O KIND já grava o contexto no kubeconfig e o torna o atual.</td></tr>
+</tbody></table>
+<div class="expected"><b>Resultado esperado:</b> marcas de ✓ em <i>Ensuring node image</i>, <i>Preparing nodes</i>, <i>Writing configuration</i>, <i>Starting control-plane</i>,
+<i>Installing CNI</i>, <i>Installing StorageClass</i> e <i>Joining worker nodes</i>, seguidas de <code>Set kubectl context to "kind-desafio2"</code>.
+O <code>cluster-info</code> mostra <i>Kubernetes control plane is running at https://127.0.0.1:...</i></div>
+
+<div class="step"><span class="n">K2</span><h4>Validar os nós (Ready)</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell</p>
+<pre class="ps">kubectl wait --for=condition=Ready nodes --all --timeout=180s
+kubectl get nodes -o wide
+docker ps --filter "label=io.x-k8s.kind.cluster=desafio2" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>kubectl wait --for=condition=Ready nodes --all</td><td>Espera todos os nós ficarem prontos (a rede do cluster, kindnet, leva alguns segundos para subir). <code>--timeout</code> evita espera infinita.</td></tr>
+  <tr><td>kubectl get nodes -o wide</td><td>Lista os nós com status, papel, versão, IP interno, sistema e runtime (containerd). É a validação pedida no Passo 1.</td></tr>
+  <tr><td>docker ps --filter "label=..."</td><td>Mostra que cada nó é um container Docker. Só o control-plane publica portas (8080, 8081 e a porta da API).</td></tr>
+</tbody></table>
+<div class="expected"><b>Resultado esperado:</b> 3 nós <code>Ready</code>: <code>desafio2-control-plane</code> (ROLES <code>control-plane</code>), <code>desafio2-worker</code> e
+<code>desafio2-worker2</code> (ROLES <code>&lt;none&gt;</code>). No <code>docker ps</code>, o control-plane mostra <code>127.0.0.1:8080-&gt;30080/tcp</code> e <code>127.0.0.1:8081-&gt;80/tcp</code>.</div>
+<p>Opcional (estético): rotular os workers para que a coluna ROLES mostre <code>worker</code>:</p>
+<pre class="ps">kubectl label node desafio2-worker desafio2-worker2 node-role.kubernetes.io/worker=</pre>
+
+<div class="step"><span class="n">K3</span><h4>Aplicar os manifestos (kubectl apply -f .)</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta <code>infra\k8s</code></p>
+<pre class="ps">kubectl config current-context
+cd k8s
+kubectl apply -f .</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>kubectl config current-context</td><td>Confirma que o kubectl aponta para <code>kind-desafio2</code> (e não para o Minikube ou outro cluster).</td></tr>
+  <tr><td>cd k8s</td><td>Entra na pasta só com os manifestos da aplicação (o enunciado valida com <code>kubectl apply -f .</code>).</td></tr>
+  <tr><td>kubectl apply -f .</td><td>Lê todos os <code>.yaml</code> da pasta em ordem alfabética e cria ou atualiza cada objeto (modo declarativo). Pode ser repetido: o que não mudou aparece como <code>unchanged</code>.</td></tr>
+</tbody></table>
+<div class="expected"><b>Resultado esperado</b> (9 linhas):
+<code>namespace/desafio2 created</code>, <code>configmap/frontend-html created</code>, <code>configmap/frontend-nginx-conf created</code>, <code>secret/backend-secret created</code>,
+<code>deployment.apps/backend created</code>, <code>service/backend created</code>, <code>deployment.apps/frontend created</code>, <code>service/frontend created</code>,
+<code>poddisruptionbudget.policy/frontend created</code>.</div>
+
+<div class="step"><span class="n">K4</span><h4>Acompanhar o rollout</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell</p>
+<pre class="ps">kubectl -n desafio2 rollout status deployment/backend --timeout=180s
+kubectl -n desafio2 rollout status deployment/frontend --timeout=180s
+kubectl -n desafio2 get all -o wide</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>-n desafio2</td><td>Executa o comando no namespace do desafio. Atalho opcional: <code>kubectl config set-context --current --namespace=desafio2</code> (depois o <code>-n</code> pode ser omitido).</td></tr>
+  <tr><td>rollout status deployment/&lt;nome&gt;</td><td>Aguarda até todas as réplicas estarem atualizadas e prontas (readiness OK). Na primeira vez inclui o download das imagens.</td></tr>
+  <tr><td>get all -o wide</td><td>Lista pods (com nó e IP), Services, Deployments e ReplicaSets do namespace.</td></tr>
+</tbody></table>
+<div class="expected"><b>Resultado esperado:</b> <code>deployment "backend" successfully rolled out</code> e <code>deployment "frontend" successfully rolled out</code>.
+No <code>get all</code>: 4 pods <code>Running</code> com READY <code>1/1</code>, <code>deployment.apps/frontend 3/3</code>, <code>service/frontend NodePort 80:30080/TCP</code> e
+<code>service/backend ClusterIP ... 6379/TCP</code> (sem EXTERNAL-IP).</div>
+
+<div class="step"><span class="n">K5</span><h4>Acessar a página no navegador</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell e navegador</p>
+<pre class="ps">$url = "http://127.0.0.1:8080"
+Start-Process $url
+curl.exe -i $url</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>$url = "http://127.0.0.1:8080"</td><td>Guarda o endereço do frontend em uma variável. Use <code>127.0.0.1</code> (e não <code>localhost</code>) nos comandos do PowerShell: a porta do KIND está publicada só em IPv4, e o <code>Invoke-WebRequest</code> tenta antes o IPv6 (<code>::1</code>), perdendo cerca de 2 s em cada requisição. No navegador, <code>localhost:8080</code> funciona normalmente. Os testes T4 e T13 usam <code>$url</code>, o que permite repeti-los no Minikube só trocando o valor.</td></tr>
+  <tr><td>Start-Process $url</td><td>Abre a página no navegador padrão.</td></tr>
+  <tr><td>curl.exe -i $url</td><td>Faz a requisição pelo terminal e mostra os cabeçalhos (<code>-i</code>), incluindo <code>X-Pod-Name</code>.</td></tr>
+</tbody></table>
+<div class="expected"><b>Resultado esperado:</b> a página "<b>Esta página está rodando no Kubernetes!</b>" com o nome do pod que respondeu (ex.: <code>frontend-6d9c...-x7k2p</code>).
+No terminal, <code>HTTP/1.1 200 OK</code> e <code>X-Pod-Name: frontend-...</code>. Atualizar a página com Ctrl+F5 pode mostrar outro pod (o navegador reaproveita a conexão, então às vezes repete o mesmo).</div>
+
+<div class="step r"><span class="n">K6</span><h4>Testes de validação (T1 a T13)</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell (com <code>$url</code> definido no passo K5)</p>
+<pre class="ps"><span class="c"># T1 - nós</span>
+kubectl get nodes
+<span class="c"># T2 - objetos do namespace</span>
+kubectl -n desafio2 get 'deploy,rs,pods,svc,cm,secret,pdb'
+<span class="c"># T3 - 3 réplicas do frontend distribuídas entre os workers</span>
+kubectl -n desafio2 get pods -l app=frontend -o wide
+<span class="c"># T4 - página customizada</span>
+curl.exe -s $url | Select-String "rodando no Kubernetes"
+<span class="c"># T5 - ConfigMaps montados como volume</span>
+kubectl -n desafio2 exec deploy/frontend -- ls -l /usr/share/nginx/html /etc/nginx/conf.d
+<span class="c"># T6 - Secret injetado como variável de ambiente (e só codificado em base64)</span>
+kubectl -n desafio2 exec deploy/backend -- printenv REDIS_PASSWORD
+kubectl -n desafio2 get secret backend-secret -o jsonpath='{.data.REDIS_PASSWORD}'
+<span class="c"># T7 - Redis exige senha</span>
+kubectl -n desafio2 exec deploy/backend -- redis-cli ping
+kubectl -n desafio2 exec deploy/backend -- sh -c 'redis-cli --no-auth-warning -a $REDIS_PASSWORD ping'
+<span class="c"># T8 - DNS nativo: nome do Service do backend resolvido de dentro do frontend</span>
+kubectl -n desafio2 get svc backend
+kubectl -n desafio2 exec deploy/frontend -- nslookup backend.desafio2.svc.cluster.local
+<span class="c"># T9 - frontend fala com o backend pelo DNS, autenticando com a senha do Secret</span>
+kubectl -n desafio2 exec deploy/frontend -- sh -c 'printf ''AUTH %s\r\nPING\r\n'' $BACKEND_PASSWORD | nc -w 2 $BACKEND_HOST $BACKEND_PORT'
+<span class="c"># T10 - probes configuradas</span>
+kubectl -n desafio2 describe deploy frontend | Select-String "Liveness|Readiness"
+<span class="c"># T11 - requests e limits em todos os containers</span>
+kubectl -n desafio2 get pods -o 'custom-columns=POD:.metadata.name,CPU_REQ:.spec.containers[0].resources.requests.cpu,CPU_LIM:.spec.containers[0].resources.limits.cpu,MEM_REQ:.spec.containers[0].resources.requests.memory,MEM_LIM:.spec.containers[0].resources.limits.memory,QOS:.status.qosClass'
+<span class="c"># T12 - endpoints do Service do frontend (só pods prontos)</span>
+kubectl -n desafio2 get endpointslices -l kubernetes.io/service-name=frontend
+<span class="c"># T13 - balanceamento entre as 3 réplicas</span>
+1..9 | ForEach-Object { (curl.exe -sI $url | Select-String "X-Pod-Name").Line }</pre>
+
+<table class="tests"><thead><tr><th>Teste</th><th>O que valida</th><th>Resultado esperado</th></tr></thead><tbody>
+  <tr><td>T1</td><td>Cluster multi-nó (Passo 1)</td><td>3 nós com STATUS <code>Ready</code>: 1 control-plane e 2 workers.</td></tr>
+  <tr><td>T2</td><td>Todos os objetos criados</td><td><code>deployment.apps/frontend 3/3</code>, <code>backend 1/1</code>, 2 Services, 2 ConfigMaps do desafio (mais o <code>kube-root-ca.crt</code>, criado automaticamente), o Secret <code>backend-secret</code> e o PDB com <code>ALLOWED DISRUPTIONS 1</code>.</td></tr>
+  <tr><td>T3</td><td>3 réplicas e distribuição</td><td>3 pods <code>frontend-...</code> <code>Running</code> 1/1, na coluna NODE divididos entre <code>desafio2-worker</code> e <code>desafio2-worker2</code> (nenhum no control-plane).</td></tr>
+  <tr><td>T4</td><td>Página customizada do ConfigMap</td><td>Uma linha contendo <code>Esta página está rodando no Kubernetes!</code> (acentos podem aparecer trocados no terminal; no navegador aparecem corretos).</td></tr>
+  <tr><td>T5</td><td>ConfigMap montado como volume</td><td><code>index.html -&gt; ..data/index.html</code> e <code>default.conf -&gt; ..data/default.conf</code>: links simbólicos que o kubelet troca de forma atômica quando o ConfigMap muda.</td></tr>
+  <tr><td>T6</td><td>Secret injetado como env</td><td><code>desafio2-lab-senha</code> dentro do container; o objeto guarda <code>ZGVzYWZpbzItbGFiLXNlbmhh</code> (base64, reversível: não é criptografia).</td></tr>
+  <tr><td>T7</td><td>Backend protegido por senha</td><td>Sem senha: <code>NOAUTH Authentication required.</code> Com a senha da variável: <code>PONG</code>.</td></tr>
+  <tr><td>T8</td><td>Service interno e DNS</td><td>TYPE <code>ClusterIP</code>, sem EXTERNAL-IP. O <code>nslookup</code> devolve <code>Name: backend.desafio2.svc.cluster.local</code> e <code>Address</code> igual ao CLUSTER-IP do Service (uma linha de <i>NXDOMAIN</i> ou "Can't find" para IPv6 pode aparecer e é normal).</td></tr>
+  <tr><td>T9</td><td>Frontend → backend pelo DNS</td><td><code>+OK</code> (AUTH aceito) e <code>+PONG</code>: o pod do NGINX alcançou o Redis por <code>backend.desafio2.svc.cluster.local:6379</code> usando a senha do Secret.</td></tr>
+  <tr><td>T10</td><td>Liveness e readiness no frontend</td><td><code>Liveness: http-get http://:http/healthz delay=10s ... period=10s #failure=3</code> e <code>Readiness: http-get http://:http/ delay=3s ... period=5s</code>.</td></tr>
+  <tr><td>T11</td><td>Requests e limits</td><td>Todos os pods com valores nas 4 colunas (frontend 50m/200m e 32Mi/128Mi; backend 50m/250m e 64Mi/128Mi) e QOS <code>Burstable</code>.</td></tr>
+  <tr><td>T12</td><td>Service liga os pods prontos</td><td>Uma EndpointSlice com 3 endereços (os IPs dos pods do frontend) na porta 80.</td></tr>
+  <tr><td>T13</td><td>Balanceamento</td><td>9 linhas <code>X-Pod-Name: frontend-...</code> com nomes alternando entre os 3 pods (a distribuição é aleatória, não em rodízio exato).</td></tr>
+</tbody></table>
+<div class="note info"><b>Por que <code>deploy/frontend</code> no exec?</b> O kubectl escolhe um pod qualquer do Deployment, sem precisar copiar o nome gerado (<code>frontend-6d9c...</code>).
+Para um pod específico, use o nome listado em T3: <code>kubectl -n desafio2 exec &lt;pod&gt; -- ...</code>.</div>
+
+<div class="step e"><span class="n">K6.1</span><h4>Opcional: painel gráfico e métricas no KIND</h4></div>
+<p>O KIND não tem o comando <code>minikube dashboard</code> nem addons. O equivalente é instalar as peças à parte: o <b>Headlamp</b> (interface web/desktop
+do projeto Kubernetes SIGs, que lê o seu kubeconfig) e o <b>metrics-server</b> (que alimenta o <code>kubectl top</code> e os gráficos do painel).</p>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta <code>infra</code>, com o contexto <code>kind-desafio2</code></p>
+<pre class="ps">kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+kubectl -n kube-system patch deployment metrics-server --type=json --patch-file extras\metrics-server-kind-patch.yaml
+kubectl -n kube-system rollout status deployment/metrics-server --timeout=180s
+kubectl wait --for=condition=Available apiservice/v1beta1.metrics.k8s.io --timeout=180s
+kubectl top nodes
+kubectl -n desafio2 top pods
+winget install -e --id Headlamp.Headlamp</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>kubectl apply -f .../components.yaml</td><td>Instala a versão mais recente do metrics-server no namespace <code>kube-system</code> (é o que o addon do Minikube faz por baixo).</td></tr>
+  <tr><td>patch ... --patch-file extras\metrics-server-kind-patch.yaml</td><td>Acrescenta a flag <code>--kubelet-insecure-tls</code>: os kubelets do KIND usam certificados autoassinados, e sem ela o metrics-server fica sem métricas (<i>x509: cannot validate certificate</i>). Só para laboratório.</td></tr>
+  <tr><td>rollout status / kubectl wait apiservice</td><td>Esperam o metrics-server e a Metrics API ficarem prontos (até ~1 minuto). Antes disso o <code>top</code> dá <i>Metrics API not available</i>.</td></tr>
+  <tr><td>kubectl top nodes / pods</td><td>Consumo real de CPU e memória. Compare com os requests e limits do T11.</td></tr>
+  <tr><td>winget install -e --id Headlamp.Headlamp</td><td>Instala o Headlamp como aplicativo do Windows. Ele não roda dentro do cluster: usa o <code>%USERPROFILE%\.kube\config</code>, então enxerga o KIND e o Minikube.</td></tr>
+</tbody></table>
+<p>Abra o <b>Headlamp</b> pelo menu Iniciar, escolha o cluster <code>kind-desafio2</code> e, no seletor de namespaces, <code>desafio2</code>. Explore:</p>
+<ul>
+  <li><b>Cluster → Nodes:</b> os 3 nós, com CPU e memória (graças ao metrics-server).</li>
+  <li><b>Workloads → Deployments / Pods:</b> as 3 réplicas do frontend e o backend, com nó, reinícios, logs e terminal (botões no topo do pod).</li>
+  <li><b>Network → Services:</b> <code>frontend</code> (NodePort) e <code>backend</code> (ClusterIP).</li>
+  <li><b>Configuration → Config Maps / Secrets:</b> o <code>index.html</code> e a senha (o Headlamp decodifica o base64: outro motivo para restringir quem lê Secrets).</li>
+</ul>
+<div class="note info">Deixe o Headlamp aberto na lista de pods durante o K7: as exclusões e recriações de pods aparecem na tela em tempo real. O Headlamp também serve para o Minikube
+(contexto <code>desafio2-minikube</code>), como alternativa ao <code>minikube dashboard</code>.</div>
+
+<div class="step r"><span class="n">K7</span><h4>Resiliência: o cluster continua servindo (R1 a R4)</h4></div>
+<p>Abra uma <b>segunda janela do PowerShell</b> e deixe este monitor rodando durante os testes. Ele faz uma requisição a cada meio segundo, sem reaproveitar conexão,
+e mostra o código HTTP e o pod que respondeu (Ctrl+C para parar):</p>
+<pre class="ps">$url = "http://127.0.0.1:8080"
+while ($true) {
+  try {
+    $r = Invoke-WebRequest $url -UseBasicParsing -DisableKeepAlive -TimeoutSec 2
+    "{0:HH:mm:ss}  {1}  {2}" -f (Get-Date), $r.StatusCode, "$($r.Headers['X-Pod-Name'])"
+  } catch {
+    "{0:HH:mm:ss}  FALHA  {1}" -f (Get-Date), $_.Exception.Message
+  }
+  Start-Sleep -Milliseconds 500
+}</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>Invoke-WebRequest -UseBasicParsing</td><td>Faz o GET sem depender do Internet Explorer (necessário no PowerShell 5.1; ignorado no 7).</td></tr>
+  <tr><td>-DisableKeepAlive -TimeoutSec 2</td><td>Abre uma conexão nova por requisição (o Service sorteia um pod a cada conexão) e desiste após 2 s. Por isso o <code>$url</code> usa <code>127.0.0.1</code>: com <code>localhost</code>, toda requisição estoura o tempo (ver troubleshooting).</td></tr>
+  <tr><td>"$($r.Headers['X-Pod-Name'])"</td><td>Lê o cabeçalho com o nome do pod. As aspas convertem o valor em texto nas duas versões do PowerShell.</td></tr>
+</tbody></table>
+<div class="note"><b>Comandos com <code>-w</code> (watch) não terminam sozinhos.</b> Eles imprimem uma linha a cada mudança no objeto e ficam esperando a próxima, para sempre.
+Deixe rodar só até ver o estado indicado em "Pare quando" e então pressione <b>Ctrl+C</b> para seguir para a próxima linha. Linhas repetidas com o mesmo STATUS são normais:
+o kubelet atualiza o status do nó periodicamente, e cada atualização gera uma linha nova no watch.</div>
+
+<h3>R1 - Excluir um pod do frontend</h3>
+<pre class="ps">$pod = kubectl -n desafio2 get pods -l app=frontend -o jsonpath='{.items[0].metadata.name}'
+kubectl -n desafio2 delete pod $pod
+kubectl -n desafio2 get pods -l app=frontend -o wide -w</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>-o jsonpath='{.items[0].metadata.name}'</td><td>Extrai o nome do primeiro pod do frontend e guarda em <code>$pod</code>.</td></tr>
+  <tr><td>delete pod $pod</td><td>Apaga o pod. O ReplicaSet percebe que há 2 de 3 e cria um novo imediatamente.</td></tr>
+  <tr><td>-w</td><td>Acompanha as mudanças em tempo real. <b>Pare quando</b> o pod novo aparecer como <code>Running 1/1</code> (poucos segundos): Ctrl+C.</td></tr>
+</tbody></table>
+<div class="expected"><b>Resultado esperado:</b> o pod apagado passa a <code>Terminating</code>, um pod com nome novo aparece em <code>ContainerCreating</code> e chega a <code>Running 1/1</code> em poucos segundos.
+O monitor continua com <code>200</code> o tempo todo (o pod em encerramento sai dos endpoints antes de parar).</div>
+
+<h3>R2 - Manutenção planejada: drain de um worker</h3>
+<pre class="ps">kubectl drain desafio2-worker --ignore-daemonsets --delete-emptydir-data
+kubectl get nodes
+kubectl -n desafio2 get pods -o wide
+kubectl uncordon desafio2-worker
+kubectl -n desafio2 rollout restart deployment/frontend</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>kubectl drain &lt;nó&gt;</td><td>Marca o nó como não agendável (cordon) e despeja seus pods respeitando o PDB: no máximo 1 pod do frontend fora por vez.</td></tr>
+  <tr><td>--ignore-daemonsets</td><td>Mantém os pods de DaemonSet (kube-proxy, kindnet), que existem em todos os nós.</td></tr>
+  <tr><td>--delete-emptydir-data</td><td>Autoriza despejar pods com <code>emptyDir</code> (o Redis). Os dados do cache são perdidos (laboratório).</td></tr>
+  <tr><td>kubectl uncordon &lt;nó&gt;</td><td>Libera o nó para receber pods novamente.</td></tr>
+  <tr><td>rollout restart deployment/frontend</td><td>Recria os pods um a um (sem indisponibilidade). Como os pods não voltam sozinhos para o nó liberado, isso os redistribui entre os 2 workers.</td></tr>
+</tbody></table>
+<div class="expected"><b>Resultado esperado:</b> <code>node/desafio2-worker cordoned</code>, <code>evicting pod ...</code> e <code>drained</code>; o nó aparece como <code>Ready,SchedulingDisabled</code> e todos os pods
+vão para <code>desafio2-worker2</code>. O monitor segue com <code>200</code> (se o drain mostrar <i>Cannot evict pod as it would violate the pod's disruption budget</i>, é o PDB agindo: o drain tenta de novo sozinho).
+Após o <code>uncordon</code> e o <code>rollout restart</code>, os 3 pods voltam a ficar divididos entre os workers.</div>
+
+<h3>R3 - Falha abrupta de um nó (container parado)</h3>
+<pre class="ps">kubectl -n desafio2 get pods -o wide
+docker stop desafio2-worker2
+kubectl get nodes -w
+kubectl -n desafio2 get pods -o wide -w
+docker start desafio2-worker2</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>docker stop desafio2-worker2</td><td>Desliga o container do nó, simulando uma queda de energia ou de rede (sem aviso ao Kubernetes).</td></tr>
+  <tr><td>kubectl get nodes -w</td><td>Acompanha o nó passar para <code>NotReady</code> (cerca de 40 a 50 s sem sinal do kubelet). <b>Pare quando</b> aparecer a linha <code>desafio2-worker2 NotReady</code>: Ctrl+C.</td></tr>
+  <tr><td>get pods -o wide -w</td><td>Acompanha os pods do nó perdido: após cerca de 5 minutos (tolerância padrão de 300 s) eles ficam <code>Terminating</code> e são recriados no outro worker. <b>Pare quando</b> os pods novos aparecerem <code>Running</code> em <code>desafio2-worker</code> (~5 a 6 min): Ctrl+C. Se não quiser esperar, pule para o <code>docker start</code>.</td></tr>
+  <tr><td>docker start desafio2-worker2</td><td>Religa o nó; ele volta a <code>Ready</code> em alguns segundos.</td></tr>
+</tbody></table>
+<div class="expected"><b>Resultado esperado:</b> o monitor pode mostrar algumas <code>FALHA</code> nos primeiros ~40 s (requisições sorteadas para o pod do nó morto, que ainda consta como pronto) e depois só <code>200</code>,
+atendido pelos pods do outro worker. É a diferença entre manutenção planejada (R2, sem falhas) e falha real (R3): por isso o drain é o caminho correto para manutenção.
+Ao final, rode <code>kubectl -n desafio2 rollout restart deployment/frontend</code> para redistribuir os pods.</div>
+
+<h3>R4 - Excluir um worker do cluster (opcional do enunciado)</h3>
+<pre class="ps">kubectl drain desafio2-worker2 --ignore-daemonsets --delete-emptydir-data
+docker stop desafio2-worker2
+kubectl delete node desafio2-worker2
+kubectl get nodes
+kubectl -n desafio2 get pods -o wide
+<span class="c"># restaurar o nó: o kubelet se registra de novo ao religar o container</span>
+docker start desafio2-worker2
+kubectl get nodes -w</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>drain + docker stop</td><td>Retira os pods com segurança e desliga o nó. Parar o container antes do <code>delete node</code> impede que o kubelet registre o nó de novo na hora.</td></tr>
+  <tr><td>kubectl delete node desafio2-worker2</td><td>Remove o objeto Node do cluster. O <code>get nodes</code> passa a mostrar só 2 nós.</td></tr>
+  <tr><td>docker start desafio2-worker2</td><td>Religa o container; o kubelet recria o objeto Node e o nó volta como <code>Ready</code>.</td></tr>
+  <tr><td>kubectl get nodes -w</td><td><b>Pare quando</b> aparecer <code>desafio2-worker2 Ready</code> (10 a 30 s): Ctrl+C.</td></tr>
+</tbody></table>
+<div class="expected"><b>Resultado esperado:</b> com 2 nós, os 4 pods rodam em <code>desafio2-worker</code>, o <code>deployment.apps/frontend</code> continua <code>3/3</code> e o monitor segue com <code>200</code>.
+Depois do <code>docker start</code>, o nó volta e um <code>rollout restart</code> redistribui os pods. Se o nó não voltar, recrie o cluster (passo K8 e depois K1 e K3).</div>
+
+<div class="step a"><span class="n">K8</span><h4>Encerrar o ambiente KIND</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta <code>infra\k8s</code></p>
+<pre class="ps">kubectl delete -f .
+kind delete cluster --name desafio2
+kind get clusters</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>kubectl delete -f .</td><td>Remove só a aplicação (todos os objetos dos arquivos), mantendo o cluster para reaplicar depois. Equivale a <code>kubectl delete namespace desafio2</code>.</td></tr>
+  <tr><td>kind delete cluster --name desafio2</td><td>Apaga os 3 containers dos nós e remove o contexto <code>kind-desafio2</code> do kubeconfig.</td></tr>
+  <tr><td>kind get clusters</td><td>Lista os clusters KIND existentes (deve mostrar <i>No kind clusters found</i>).</td></tr>
+</tbody></table>
+<div class="note info">O cluster KIND sobrevive ao fechamento do terminal. Se você reiniciar o Windows ou o Docker Desktop, os containers dos nós voltam sozinhos na maior parte das vezes;
+se o cluster não responder, apague e crie de novo (K1 e K3 levam cerca de 2 minutos).</div>
+
+<!-- ====================================================== PARTE C -->
+<div class="part m" style="break-before: page;"><span class="L">C</span><div><div class="t">Parte C: Ambiente Minikube (aprendizagem)</div><div class="s">Passos M1 a M8: o mesmo deploy em outro cluster local, explorando os recursos didáticos do Minikube</div></div></div>
+<p>O objetivo desta parte é comparar: os manifestos de <code>infra\k8s</code> são <b>exatamente os mesmos</b>. O que muda é a criação do cluster, o acesso ao
+NodePort e os comandos auxiliares. Se a memória for limitada, encerre o KIND antes (passo K8).</p>
+
+<div class="step m"><span class="n">M1</span><h4>Criar o cluster Minikube com 3 nós</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell (Docker Desktop em execução)</p>
+<pre class="ps">minikube start -p desafio2-minikube --driver=docker --nodes=3 --cpus=2 --memory=2048</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>minikube start</td><td>Baixa a imagem base (na primeira vez), cria os nós e configura o kubectl. Leva de 2 a 5 minutos.</td></tr>
+  <tr><td>-p desafio2-minikube</td><td>Nome do perfil (cluster). Vira o nome do contexto e dos containers. Sem <code>-p</code>, o perfil se chama <code>minikube</code>.</td></tr>
+  <tr><td>--driver=docker</td><td>Roda cada nó como container do Docker Desktop (como o KIND). Outros drivers: <code>hyperv</code>, <code>virtualbox</code>.</td></tr>
+  <tr><td>--nodes=3</td><td>1 control-plane + 2 workers. Com mais de um nó, o Minikube instala a rede kindnet automaticamente.</td></tr>
+  <tr><td>--cpus=2 --memory=2048</td><td>Recursos de <b>cada</b> nó (3 x 2 GB = 6 GB). O mínimo aceito é cerca de 1800 MB por nó.</td></tr>
+</tbody></table>
+<div class="expected"><b>Resultado esperado:</b> mensagens como <i>Starting "desafio2-minikube" primary control-plane node</i>, <i>Starting "desafio2-minikube-m02" worker node</i>,
+<i>Starting "desafio2-minikube-m03" worker node</i> e, no final, <i>Done! kubectl is now configured to use "desafio2-minikube" cluster</i>.</div>
+
+<div class="step m"><span class="n">M2</span><h4>Validar os nós</h4></div>
+<pre class="ps">kubectl config current-context
+kubectl get nodes -o wide
+minikube status -p desafio2-minikube
+minikube node list -p desafio2-minikube</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>kubectl config current-context</td><td>Deve mostrar <code>desafio2-minikube</code>. Para voltar ao KIND: <code>kubectl config use-context kind-desafio2</code>.</td></tr>
+  <tr><td>minikube status -p ...</td><td>Estado de cada nó: host, kubelet e (no control-plane) apiserver e kubeconfig.</td></tr>
+  <tr><td>minikube node list -p ...</td><td>Lista os nós do perfil com seus IPs na rede Docker do Minikube.</td></tr>
+</tbody></table>
+<div class="expected"><b>Resultado esperado:</b> 3 nós <code>Ready</code>: <code>desafio2-minikube</code> (control-plane), <code>desafio2-minikube-m02</code> e <code>desafio2-minikube-m03</code>.</div>
+
+<div class="step m"><span class="n">M3</span><h4>Aplicar os mesmos manifestos</h4></div>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta <code>infra\k8s</code></p>
+<pre class="ps">kubectl apply -f .
+kubectl -n desafio2 rollout status deployment/frontend --timeout=180s
+kubectl -n desafio2 get pods -o wide</pre>
+<div class="expected"><b>Resultado esperado:</b> as mesmas 9 linhas <code>created</code> do passo K3 e 4 pods <code>Running</code>. Diferença: no Minikube o control-plane não tem taint,
+então é comum ver uma réplica do frontend em cada um dos 3 nós.</div>
+
+<div class="step m"><span class="n">M4</span><h4>Acessar o frontend</h4></div>
+<p>Com o driver <code>docker</code> no Windows, a porta 30080 dos nós não fica acessível direto pelo <code>localhost</code>. Há duas formas de acessar:</p>
+<pre class="ps"><span class="c"># Forma 1 - túnel do Minikube para o Service (deixe esta janela aberta)</span>
+minikube service frontend -n desafio2 -p desafio2-minikube --url
+
+<span class="c"># Forma 2 - port-forward do kubectl (em outra janela; também fica aberta)</span>
+kubectl -n desafio2 port-forward service/frontend 8090:80</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>minikube service frontend -n desafio2 --url</td><td>Abre um túnel do Windows até o NodePort do Service e imprime a URL (<code>http://127.0.0.1:&lt;porta aleatória&gt;</code>). O túnel dura enquanto a janela estiver aberta. Sem <code>--url</code>, já abre o navegador.</td></tr>
+  <tr><td>kubectl port-forward service/frontend 8090:80</td><td>Encaminha <code>localhost:8090</code> para a porta 80 do Service. Atenção: o port-forward escolhe <b>um único pod</b> e fica preso nele, então não mostra balanceamento.</td></tr>
+</tbody></table>
+<p>Em uma terceira janela (ou na mesma do passo M3), defina a URL impressa pelo <code>minikube service</code> e abra:</p>
+<pre class="ps">$url = "http://127.0.0.1:&lt;porta-mostrada&gt;"
+Start-Process $url</pre>
+<div class="expected"><b>Resultado esperado:</b> a mesma página "Esta página está rodando no Kubernetes!", agora servida pelo cluster Minikube. O aviso
+<i>Because you are using a Docker driver on windows, the terminal needs to be open to run it</i> é normal.</div>
+
+<div class="step m"><span class="n">M5</span><h4>Testes de validação (T1 a T13)</h4></div>
+<p>Execute o mesmo bloco de testes do passo K6, com o <code>$url</code> do passo M4. Diferenças esperadas:</p>
+<table class="tests"><thead><tr><th>Teste</th><th>No Minikube</th><th>Resultado esperado</th></tr></thead><tbody>
+  <tr><td>T1</td><td>Nomes dos nós</td><td><code>desafio2-minikube</code>, <code>-m02</code> e <code>-m03</code>, todos <code>Ready</code>.</td></tr>
+  <tr><td>T3</td><td>Distribuição</td><td>Réplicas espalhadas pelos 3 nós, incluindo o control-plane (sem taint no Minikube).</td></tr>
+  <tr><td>T4, T13</td><td>Acesso pelo túnel</td><td>Funcionam com a URL do <code>minikube service</code>. Com o port-forward (8090), o T13 mostra sempre o mesmo pod.</td></tr>
+  <tr><td>Demais</td><td>T2, T5 a T12</td><td>Idênticos ao KIND: os objetos, o Secret, o DNS e as probes não dependem da ferramenta que criou o cluster.</td></tr>
+</tbody></table>
+
+<div class="step m"><span class="n">M6</span><h4>Explorar os recursos do Minikube</h4></div>
+<pre class="ps">minikube addons list -p desafio2-minikube
+minikube addons enable metrics-server -p desafio2-minikube
+kubectl -n kube-system rollout status deployment/metrics-server --timeout=180s
+kubectl wait --for=condition=Available apiservice/v1beta1.metrics.k8s.io --timeout=180s
+kubectl top nodes
+kubectl -n desafio2 top pods
+minikube dashboard -p desafio2-minikube
+minikube ssh -p desafio2-minikube -n m02
+minikube image ls -p desafio2-minikube</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>minikube addons list / enable</td><td>Lista e ativa complementos prontos. O <code>metrics-server</code> coleta uso de CPU e memória dos pods e nós.</td></tr>
+  <tr><td>rollout status deployment/metrics-server</td><td>Espera o pod do metrics-server ficar pronto. Ele só fica Ready depois de coletar as métricas dos kubelets duas vezes (necessário para calcular CPU), o que leva de 15 s a cerca de 1 minuto.</td></tr>
+  <tr><td>kubectl wait ... apiservice/v1beta1.metrics.k8s.io</td><td>Espera a <b>Metrics API</b> ficar disponível (AVAILABLE <code>True</code>). Rodar o <code>kubectl top</code> antes disso gera <code>error: Metrics API not available</code>.</td></tr>
+  <tr><td>kubectl top nodes / pods</td><td>Mostra o consumo real de CPU (milicores) e memória. Compare com os requests e limits do T11.</td></tr>
+  <tr><td>minikube dashboard</td><td>Instala e abre o Kubernetes Dashboard no navegador: veja Deployments, pods, ConfigMaps e Secrets do namespace <code>desafio2</code> (a janela fica presa no comando; Ctrl+C encerra).</td></tr>
+  <tr><td>minikube ssh -n m02</td><td>Abre um terminal dentro do nó. Experimente <code>sudo crictl ps</code> para ver os containers do nó e <code>exit</code> para sair.</td></tr>
+  <tr><td>minikube image ls</td><td>Lista as imagens presentes nos nós (aparecem <code>nginx:1.27-alpine</code> e <code>redis:7.4-alpine</code>).</td></tr>
+</tbody></table>
+
+<div class="step r"><span class="n">M7</span><h4>Resiliência com minikube node</h4></div>
+<p>Use o mesmo monitor do passo K7 (com o <code>$url</code> do Minikube) e repita o R1 (excluir pod) e o R2 (<code>kubectl drain desafio2-minikube-m02 ...</code>).
+Lembre: comandos com <code>-w</code> não terminam sozinhos; pare com <b>Ctrl+C</b> ao ver o estado indicado.</p>
+<h3>M7.1 - Falha de um nó (stop / start)</h3>
+<pre class="ps">minikube node stop m03 -p desafio2-minikube
+kubectl get nodes -w
+kubectl -n desafio2 get pods -o wide
+minikube node start m03 -p desafio2-minikube
+kubectl get nodes -w</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>minikube node stop m03</td><td>Desliga o nó <code>desafio2-minikube-m03</code> (equivale ao R3 do KIND).</td></tr>
+  <tr><td>kubectl get nodes -w (1º)</td><td>Acompanha o nó sair de <code>Ready</code>. <b>Pare quando</b> aparecer <code>desafio2-minikube-m03 NotReady</code> (cerca de 40 a 60 s): Ctrl+C. As linhas seguintes, repetindo <code>Ready</code> para os outros nós, são só atualizações periódicas de status; não há mais nada a esperar ali.</td></tr>
+  <tr><td>kubectl -n desafio2 get pods -o wide</td><td>Foto do momento. Os pods do m03 continuam listados até a tolerância de 300 s expirar; depois disso ficam <code>Terminating</code> e são recriados nos outros nós. Rode de novo após ~5 minutos para ver a troca (opcional).</td></tr>
+  <tr><td>minikube node start m03</td><td>Religa o nó.</td></tr>
+  <tr><td>kubectl get nodes -w (2º)</td><td><b>Pare quando</b> aparecer <code>desafio2-minikube-m03 Ready</code> (10 a 30 s): Ctrl+C.</td></tr>
+</tbody></table>
+<h3>M7.2 - Excluir e recriar um nó</h3>
+<pre class="ps">minikube node delete m03 -p desafio2-minikube
+kubectl get nodes
+kubectl -n desafio2 get pods -o wide
+minikube node add -p desafio2-minikube
+kubectl get nodes</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>minikube node delete m03</td><td>Remove o nó do cluster e apaga o container (equivale ao R4). Os pods do nó são recriados na hora nos outros nós.</td></tr>
+  <tr><td>minikube node add</td><td>Adiciona um novo worker ao perfil, para voltar a ter 3 nós. O comando só termina quando o nó entra no cluster (1 a 2 minutos).</td></tr>
+</tbody></table>
+<div class="expected"><b>Resultado esperado:</b> o Deployment continua com 3/3 pods prontos nos nós restantes e o monitor segue respondendo (com possíveis falhas
+pontuais logo após o <code>node stop</code>, como no R3).</div>
+
+<div class="step a"><span class="n">M8</span><h4>Encerrar o ambiente Minikube</h4></div>
+<pre class="ps">minikube stop -p desafio2-minikube
+minikube delete -p desafio2-minikube
+minikube profile list</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>minikube stop -p ...</td><td>Desliga os nós preservando o cluster (retome com <code>minikube start -p desafio2-minikube</code>).</td></tr>
+  <tr><td>minikube delete -p ...</td><td>Apaga os nós, a rede e o contexto do kubeconfig.</td></tr>
+  <tr><td>minikube profile list</td><td>Lista os perfis restantes.</td></tr>
+</tbody></table>
+
+<!-- ====================================================== PARTE D -->
+<div class="part d"><span class="L">D</span><div><div class="t">Parte D: Resumo operacional KIND x Minikube</div><div class="s">Os mesmos objetivos, lado a lado</div></div></div>
+<table>
+  <thead><tr><th style="width:20%">Tarefa</th><th style="width:40%">KIND</th><th>Minikube</th></tr></thead>
+  <tbody>
+    <tr><td>Criar cluster</td><td><code>kind create cluster --config kind-config.yaml</code></td><td><code>minikube start -p desafio2-minikube --driver=docker --nodes=3 --cpus=2 --memory=2048</code></td></tr>
+    <tr><td>Selecionar contexto</td><td><code>kubectl config use-context kind-desafio2</code></td><td><code>kubectl config use-context desafio2-minikube</code></td></tr>
+    <tr><td>Listar clusters</td><td><code>kind get clusters</code></td><td><code>minikube profile list</code></td></tr>
+    <tr><td>Nós</td><td><code>kubectl get nodes</code> / <code>docker ps</code></td><td><code>kubectl get nodes</code> / <code>minikube node list -p ...</code></td></tr>
+    <tr><td>Aplicar aplicação</td><td colspan="2" style="text-align:center"><code>kubectl apply -f .</code> (na pasta <code>infra\k8s</code>, idêntico)</td></tr>
+    <tr><td>Acessar frontend</td><td><code>http://localhost:8080</code></td><td><code>minikube service frontend -n desafio2 -p desafio2-minikube --url</code></td></tr>
+    <tr><td>Entrar em um nó</td><td><code>docker exec -it desafio2-worker bash</code></td><td><code>minikube ssh -p ... -n m02</code></td></tr>
+    <tr><td>Carregar imagem local</td><td><code>kind load docker-image &lt;img&gt; --name desafio2</code></td><td><code>minikube image load &lt;img&gt; -p desafio2-minikube</code></td></tr>
+    <tr><td>Simular falha de nó</td><td><code>docker stop / start desafio2-worker2</code></td><td><code>minikube node stop / start m03 -p ...</code></td></tr>
+    <tr><td>Métricas</td><td>metrics-server manual + patch (passo K6.1)</td><td><code>minikube addons enable metrics-server -p ...</code></td></tr>
+    <tr><td>Painel gráfico</td><td>Headlamp, aplicativo no Windows (passo K6.1)</td><td><code>minikube dashboard -p ...</code> (ou o Headlamp)</td></tr>
+    <tr><td>Ingress (Parte E)</td><td>manifesto ingress-nginx do KIND, <code>http://localhost:8081</code></td><td><code>minikube addons enable ingress</code> + <code>minikube tunnel</code></td></tr>
+    <tr><td>Remover</td><td><code>kind delete cluster --name desafio2</code></td><td><code>minikube delete -p desafio2-minikube</code></td></tr>
+  </tbody>
+</table>
+
+<!-- ====================================================== PARTE E -->
+<div class="part e"><span class="L">E</span><div><div class="t">Parte E (opcional): expor o frontend com Ingress</div><div class="s">Alternativa ao NodePort citada no enunciado: NGINX Ingress Controller + manifesto Ingress</div></div></div>
+<!--@file extras/ingress-frontend.yaml-->
+<table class="cmd"><thead><tr><th>Parte do arquivo</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>ingressClassName: nginx</td><td>Indica qual Ingress Controller atende esta regra (o NGINX Ingress Controller).</td></tr>
+  <tr><td>path: / (Prefix) → service frontend:80</td><td>Todo o tráfego HTTP que chega ao controller vai para o Service do frontend (sem regra de host: atende qualquer nome).</td></tr>
+</tbody></table>
+
+<h3>E.1 No KIND</h3>
+<p class="run"><b>Executar em:</b> PowerShell, na pasta <code>infra</code>, com o contexto <code>kind-desafio2</code></p>
+<pre class="ps">kubectl apply -f https://kind.sigs.k8s.io/examples/ingress/deploy-ingress-nginx.yaml
+kubectl wait -n ingress-nginx --for=condition=Ready pod -l app.kubernetes.io/component=controller --timeout=180s
+kubectl apply -f extras\ingress-frontend.yaml
+kubectl -n desafio2 get ingress
+curl.exe -i http://localhost:8081</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>kubectl apply -f https://kind.sigs.k8s.io/...</td><td>Instala o NGINX Ingress Controller na versão preparada para o KIND (usa <code>hostPort</code> 80 no nó com o rótulo <code>ingress-ready=true</code>, mapeado para a 8081 do Windows).</td></tr>
+  <tr><td>kubectl wait ... -l app.kubernetes.io/component=controller</td><td>Espera o pod do controller ficar pronto antes de criar o Ingress.</td></tr>
+  <tr><td>kubectl apply -f extras\ingress-frontend.yaml</td><td>Cria a regra de roteamento para o Service <code>frontend</code>.</td></tr>
+  <tr><td>curl.exe -i http://localhost:8081</td><td>Acessa a mesma página, agora pelo Ingress (o cabeçalho <code>X-Pod-Name</code> continua presente).</td></tr>
+</tbody></table>
+
+<h3>E.2 No Minikube</h3>
+<pre class="ps">minikube addons enable ingress -p desafio2-minikube
+kubectl wait -n ingress-nginx --for=condition=Ready pod -l app.kubernetes.io/component=controller --timeout=180s
+kubectl apply -f extras\ingress-frontend.yaml
+minikube tunnel -p desafio2-minikube
+<span class="c"># em outra janela, com o túnel aberto:</span>
+curl.exe -i http://127.0.0.1</pre>
+<table class="cmd"><thead><tr><th>Parte do comando</th><th>O que faz</th></tr></thead><tbody>
+  <tr><td>minikube addons enable ingress</td><td>Instala o NGINX Ingress Controller como addon do Minikube.</td></tr>
+  <tr><td>minikube tunnel</td><td>Expõe as portas 80 e 443 do Ingress no <code>127.0.0.1</code> do Windows enquanto a janela estiver aberta (pode pedir permissão de administrador).</td></tr>
+</tbody></table>
+<div class="note">O projeto <b>ingress-nginx</b> (Kubernetes) foi aposentado em março de 2026 e não recebe mais correções. Ele continua útil para estudar o conceito de Ingress,
+mas em ambientes reais prefira um controller mantido ou a <b>Gateway API</b>, sucessora do Ingress. Se o endereço do manifesto do KIND deixar de existir, consulte a página
+<i>Ingress</i> da documentação do KIND para a opção recomendada no momento.</div>
+
+<!-- ====================================================== 6 -->
+<h2 class="np">6. Checklist de boas práticas, segurança e troubleshooting</h2>
+<p>Onze pontos para revisar antes de levar o ambiente adiante. A etiqueta indica se o item já está <b>aplicado</b> nos manifestos, <b>parcialmente aplicado</b> ou se é uma
+<b>recomendação</b> para ambientes reais. Os comandos valem para KIND e Minikube.</p>
+
+<div class="chk"><div class="h"><span><span class="num">1</span>Namespace dedicado e rótulos padronizados</span><span class="tag ap">APLICADO</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>Agrupar os objetos facilita listar, aplicar cotas e permissões e remover tudo de uma vez. Rótulos consistentes permitem selecionar objetos por aplicação e componente.</td></tr>
+  <tr><td>Neste projeto</td><td>Namespace <code>desafio2</code> e rótulos <code>app</code> e <code>app.kubernetes.io/{name,component,part-of}</code> em todos os objetos.</td></tr>
+  <tr><td>Como verificar</td><td><code>kubectl get 'all,cm,secret,pdb' -A -l app.kubernetes.io/part-of=desafio2</code>: tudo aparece no namespace <code>desafio2</code>.</td></tr>
+</tbody></table></div>
+
+<div class="chk"><div class="h"><span><span class="num">2</span>Configuração desacoplada da imagem (ConfigMap)</span><span class="tag ap">APLICADO</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>A mesma imagem pública serve em qualquer ambiente; o conteúdo e a configuração mudam sem rebuild.</td></tr>
+  <tr><td>Neste projeto</td><td><code>index.html</code> e <code>default.conf</code> vêm de ConfigMaps montados como pastas somente leitura.</td></tr>
+  <tr><td>Como verificar</td><td>Edite a mensagem: <code>kubectl -n desafio2 edit configmap frontend-html</code> (abre o Bloco de Notas), salve e feche. Em até ~1 minuto a página muda sem reiniciar pods.
+  Mudanças no <code>default.conf</code> exigem recarregar o NGINX: <code>kubectl -n desafio2 rollout restart deployment/frontend</code>.</td></tr>
+</tbody></table></div>
+
+<div class="chk"><div class="h"><span><span class="num">3</span>Segredos fora da imagem e dos manifestos</span><span class="tag par">PARCIAL</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>Secrets do Kubernetes são apenas base64; qualquer pessoa com permissão de leitura no namespace (ou acesso ao etcd) obtém o valor. Senha em Git fica no histórico para sempre.</td></tr>
+  <tr><td>Neste projeto</td><td>Senha separada em um Secret e injetada por <code>secretKeyRef</code> (não aparece no Deployment). Por ser laboratório, o valor está no arquivo <code>03-secret-backend.yaml</code>.<br>
+  Em ambientes reais: criar o Secret com <code>kubectl create secret</code> ou por um cofre (External Secrets Operator com AWS Secrets Manager/Vault, ou Sealed Secrets), restringir leitura com RBAC e ativar a criptografia do etcd em repouso.
+  Prefira montar o Secret como arquivo em vez de variável de ambiente quando a aplicação permitir.</td></tr>
+  <tr><td>Como verificar</td><td><code>kubectl -n desafio2 get deploy backend -o yaml | Select-String "secretKeyRef" -Context 0,2</code>: o Deployment referencia o Secret, sem o valor.</td></tr>
+</tbody></table></div>
+
+<div class="chk"><div class="h"><span><span class="num">4</span>Requests e limits em todos os containers</span><span class="tag ap">APLICADO</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>Sem requests o scheduler não sabe quanto cada pod precisa e pode lotar um nó; sem limits um pod com vazamento de memória ou laço de CPU afeta os vizinhos.</td></tr>
+  <tr><td>Neste projeto</td><td>Frontend 50m/32Mi (requests) e 200m/128Mi (limits); backend 50m/64Mi e 250m/128Mi, com <code>maxmemory</code> do Redis abaixo do limite. QoS <code>Burstable</code>.
+  Ao estourar a memória, o container é encerrado com <code>OOMKilled</code> (exit code 137). Ajuste os valores medindo com <code>kubectl top</code>.</td></tr>
+  <tr><td>Como verificar</td><td>Teste T11 e <code>kubectl describe node desafio2-worker | Select-String "Allocated resources" -Context 0,8</code> (soma das reservas no nó).</td></tr>
+</tbody></table></div>
+
+<div class="chk"><div class="h"><span><span class="num">5</span>Liveness e readiness probes</span><span class="tag ap">APLICADO</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>Readiness evita mandar tráfego para um pod que ainda não está pronto; liveness reinicia um container travado. Probes iguais e pesadas podem causar reinícios em cascata.</td></tr>
+  <tr><td>Neste projeto</td><td>Frontend: readiness em <code>/</code> (valida que o conteúdo está servido) e liveness em <code>/healthz</code> (leve, só o processo). Backend: readiness com <code>redis-cli ping</code> autenticado e liveness TCP.</td></tr>
+  <tr><td>Como verificar</td><td>T10 e <code>kubectl -n desafio2 get pods</code> (coluna RESTARTS em 0). Para ver a liveness agir: edite o ConfigMap <code>frontend-nginx-conf</code> trocando <code>return 200</code> por <code>return 500</code> no <code>/healthz</code>, aguarde ~1 minuto e rode <code>kubectl -n desafio2 exec &lt;pod&gt; -- nginx -s reload</code>. Após 3 falhas (~30 s) o kubelet reinicia o container (RESTARTS sobe e o evento <i>Liveness probe failed</i> aparece no <code>describe</code>), enquanto a readiness em <code>/</code> continua OK. Desfaça a edição e rode <code>rollout restart</code> ao final.</td></tr>
+</tbody></table></div>
+
+<div class="chk"><div class="h"><span><span class="num">6</span>Alta disponibilidade do frontend</span><span class="tag ap">APLICADO</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>3 réplicas no mesmo nó caem juntas se o nó cair. Em manutenção, despejar todas ao mesmo tempo derruba o serviço.</td></tr>
+  <tr><td>Neste projeto</td><td>3 réplicas, <code>topologySpreadConstraints</code> por nó e PDB <code>minAvailable: 2</code>.</td></tr>
+  <tr><td>Como verificar</td><td>T3 (pods em nós diferentes), <code>kubectl -n desafio2 get pdb</code> (ALLOWED DISRUPTIONS 1) e os testes R1 a R4.</td></tr>
+</tbody></table></div>
+
+<div class="chk"><div class="h"><span><span class="num">7</span>Atualização sem indisponibilidade (rolling update)</span><span class="tag ap">APLICADO</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>Trocar imagem ou configuração não deve tirar o site do ar, e deve ser possível voltar à versão anterior.</td></tr>
+  <tr><td>Neste projeto</td><td><code>maxUnavailable: 0</code> e <code>maxSurge: 1</code>, apoiados pela readiness probe.</td></tr>
+  <tr><td>Como verificar</td><td>Com o monitor do K7 rodando: <code>kubectl -n desafio2 set image deployment/frontend nginx=nginx:1.28-alpine</code>, depois
+  <code>kubectl -n desafio2 rollout history deployment/frontend</code> e <code>kubectl -n desafio2 rollout undo deployment/frontend</code>. O monitor não deve registrar FALHA.</td></tr>
+</tbody></table></div>
+
+<div class="chk"><div class="h"><span><span class="num">8</span>Imagens com tag fixa e enxutas</span><span class="tag ap">APLICADO</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td><code>latest</code> muda sem aviso e torna o deploy irreprodutível; imagens grandes demoram a baixar e trazem mais vulnerabilidades.</td></tr>
+  <tr><td>Neste projeto</td><td><code>nginx:1.27-alpine</code> e <code>redis:7.4-alpine</code>. Em produção, fixe também por digest (<code>@sha256:...</code>) e faça varredura com Trivy ou Docker Scout.</td></tr>
+  <tr><td>Como verificar</td><td><code>kubectl -n desafio2 get pods -o 'custom-columns=POD:.metadata.name,IMAGEM:.spec.containers[0].image'</code></td></tr>
+</tbody></table></div>
+
+<div class="chk"><div class="h"><span><span class="num">9</span>Contexto de segurança (não-root, mínimo privilégio)</span><span class="tag par">PARCIAL</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>Um container comprometido rodando como root, com capabilities e sistema de arquivos gravável, facilita a escalada para o nó.</td></tr>
+  <tr><td>Neste projeto</td><td>Backend: usuário 999, <code>runAsNonRoot</code>, sem escalada de privilégio, <code>capabilities: drop ALL</code>, raiz somente leitura e seccomp <code>RuntimeDefault</code>.<br>
+  Frontend: a imagem oficial do NGINX inicia como root para abrir a porta 80. Recomendação: usar <code>nginxinc/nginx-unprivileged</code> (porta 8080, usuário 101) e aplicar o mesmo securityContext.
+  Em clusters reais, aplique o Pod Security Admission no namespace (rótulo <code>pod-security.kubernetes.io/enforce=restricted</code>).</td></tr>
+  <tr><td>Como verificar</td><td><code>kubectl -n desafio2 exec deploy/backend -- id</code> (<code>uid=999(redis)</code>) e <code>kubectl -n desafio2 exec deploy/frontend -- id</code> (<code>uid=0(root)</code>: ponto de melhoria).</td></tr>
+</tbody></table></div>
+
+<div class="chk"><div class="h"><span><span class="num">10</span>Exposição mínima de rede</span><span class="tag par">PARCIAL</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>Só o que precisa ser público deve ser exposto. Por padrão, todo pod do cluster alcança todos os outros.</td></tr>
+  <tr><td>Neste projeto</td><td>Backend apenas como ClusterIP; portas do KIND publicadas só em <code>127.0.0.1</code>.<br>
+  Recomendação: uma <b>NetworkPolicy</b> permitindo a porta 6379 do backend apenas para pods <code>app=frontend</code>. O efeito depende do plugin de rede (CNI) suportar NetworkPolicy:
+  verifique o do KIND na sua versão ou use, no Minikube, <code>--cni=calico</code>.</td></tr>
+  <tr><td>Como verificar</td><td><code>kubectl -n desafio2 get svc</code>: só o <code>frontend</code> é NodePort. Do Windows, <code>Test-NetConnection localhost -Port 6379</code> retorna <code>False</code>.</td></tr>
+</tbody></table></div>
+
+<div class="chk"><div class="h"><span><span class="num">11</span>Persistência do backend</span><span class="tag rec">RECOMENDAÇÃO</span></div>
+<table><tbody>
+  <tr><td>Por quê</td><td>Dados em <code>emptyDir</code> somem quando o pod é recriado (R1, R2, R3). Para um banco ou cache que precisa sobreviver, use armazenamento persistente.</td></tr>
+  <tr><td>Neste projeto</td><td><code>emptyDir</code> (cache de laboratório). Em produção: StatefulSet com <code>volumeClaimTemplates</code> (PVC). KIND e Minikube já trazem a StorageClass <code>standard</code> para testar.</td></tr>
+  <tr><td>Como verificar</td><td>Grave uma chave (<code>redis-cli -a ... SET teste 1</code>), apague o pod do backend e consulte de novo: com emptyDir a chave some.</td></tr>
+</tbody></table></div>
+
+<h3>Checklist final antes de seguir</h3>
+<table>
+  <thead><tr><th style="width:52%">Verificação</th><th>Comando ou evidência</th></tr></thead>
+  <tbody>
+    <tr><td>[ ] Cluster KIND com 1 control-plane + 2 workers Ready</td><td>T1</td></tr>
+    <tr><td>[ ] <code>kubectl apply -f .</code> cria os 9 objetos sem erro</td><td>Passo K3</td></tr>
+    <tr><td>[ ] Página customizada no navegador (localhost:8080)</td><td>Passo K5 e T4</td></tr>
+    <tr><td>[ ] ConfigMap montado como volume no NGINX</td><td>T5</td></tr>
+    <tr><td>[ ] Secret injetado como variável de ambiente</td><td>T6 e T7</td></tr>
+    <tr><td>[ ] Frontend com 3 réplicas distribuídas</td><td>T3</td></tr>
+    <tr><td>[ ] Requests e limits em todos os containers</td><td>T11</td></tr>
+    <tr><td>[ ] Liveness e readiness no frontend</td><td>T10</td></tr>
+    <tr><td>[ ] Backend ClusterIP acessível pelo DNS a partir do frontend</td><td>T8 e T9</td></tr>
+    <tr><td>[ ] Aplicação disponível ao excluir pod e worker</td><td>R1 a R4 com o monitor</td></tr>
+    <tr><td>[ ] Mesmo deploy validado no Minikube</td><td>Passos M1 a M5</td></tr>
+    <tr><td>[ ] Nenhuma senha real versionada</td><td>Somente a senha de laboratório em <code>03-secret-backend.yaml</code></td></tr>
+  </tbody>
+</table>
+
+<!-- ====================================================== 7 -->
+<h2>7. Comandos do dia a dia</h2>
+<table>
+  <thead><tr><th style="width:52%">Comando</th><th>Para que serve</th></tr></thead>
+  <tbody>
+    <tr><td><code>kubectl config get-contexts</code> / <code>use-context &lt;nome&gt;</code></td><td>Lista os clusters configurados e troca entre KIND e Minikube.</td></tr>
+    <tr><td><code>kubectl -n desafio2 get pods -o wide -w</code></td><td>Acompanha os pods em tempo real, com nó e IP.</td></tr>
+    <tr><td><code>kubectl -n desafio2 describe pod &lt;pod&gt;</code></td><td>Detalhes e <b>Events</b> do pod: primeira parada para entender Pending, falhas de probe e de imagem.</td></tr>
+    <tr><td><code>kubectl -n desafio2 logs deploy/frontend -f</code> / <code>--previous</code></td><td>Logs do container (o atual ou o da execução anterior, após um reinício).</td></tr>
+    <tr><td><code>kubectl -n desafio2 exec -it deploy/frontend -- sh</code></td><td>Abre um shell no container (Alpine usa <code>sh</code>, não <code>bash</code>).</td></tr>
+    <tr><td><code>kubectl -n desafio2 get events --sort-by=.lastTimestamp</code></td><td>Eventos do namespace em ordem cronológica.</td></tr>
+    <tr><td><code>kubectl -n desafio2 scale deployment/frontend --replicas=5</code></td><td>Muda o número de réplicas na hora (o próximo <code>apply</code> volta para 3).</td></tr>
+    <tr><td><code>kubectl -n desafio2 rollout restart / status / undo deployment/frontend</code></td><td>Recria os pods, acompanha e desfaz atualizações.</td></tr>
+    <tr><td><code>kubectl diff -f .</code></td><td>Mostra o que mudaria no cluster antes de aplicar alterações nos YAML.</td></tr>
+    <tr><td><code>kubectl explain deployment.spec.strategy</code></td><td>Documentação de qualquer campo dos manifestos, direto no terminal.</td></tr>
+    <tr><td><code>kubectl -n desafio2 port-forward svc/frontend 8090:80</code></td><td>Acesso temporário a um Service sem expô-lo (útil também para o backend: <code>svc/backend 6379:6379</code>).</td></tr>
+    <tr><td><code>kubectl delete -f .</code> / <code>kubectl delete ns desafio2</code></td><td>Remove a aplicação mantendo o cluster.</td></tr>
+  </tbody>
+</table>
+
+<!-- ====================================================== 8 -->
+<h2 class="np">8. Problemas comuns (troubleshooting)</h2>
+<table>
+  <thead><tr><th style="width:28%">Sintoma</th><th style="width:30%">Causa provável</th><th>Solução</th></tr></thead>
+  <tbody>
+    <tr><td><code>error during connect</code> / <code>failed to connect to the docker API</code></td><td>Docker Desktop fechado ou motor ainda iniciando.</td><td>Abra o Docker Desktop e aguarde <i>Engine running</i>. Se persistir: <code>wsl --update</code> e reinicie.</td></tr>
+    <tr><td><code>kind create</code> falha com <i>port is already allocated</i> / <i>bind: address already in use</i></td><td>A porta 8080 ou 8081 já está em uso no Windows.</td><td><code>netstat -ano | findstr :8080</code> para achar o processo. Ou troque o <code>hostPort</code> no <code>kind-config.yaml</code> e recrie o cluster.</td></tr>
+    <tr><td><code>The connection to the server localhost:8080 was refused</code></td><td>O kubectl está sem contexto (nenhum cluster criado ou kubeconfig vazio). Não tem relação com a porta 8080 do frontend.</td><td><code>kubectl config get-contexts</code> e <code>kubectl config use-context kind-desafio2</code>, ou recrie o cluster.</td></tr>
+    <tr><td><code>no matches for kind "Cluster" in version "kind.x-k8s.io/v1alpha4"</code></td><td><code>kubectl apply -f .</code> executado na pasta <code>infra</code> (onde está o <code>kind-config.yaml</code>).</td><td>Rode o apply dentro de <code>infra\k8s</code>.</td></tr>
+    <tr><td><code>namespaces "desafio2" not found</code></td><td>Um arquivo aplicado isoladamente antes do <code>00-namespace.yaml</code>.</td><td>Aplique a pasta inteira (<code>kubectl apply -f .</code>) ou o 00 primeiro.</td></tr>
+    <tr><td>Nós <code>NotReady</code> logo após criar o cluster</td><td>A rede do cluster (CNI) ainda está subindo.</td><td>Aguarde com <code>kubectl wait --for=condition=Ready nodes --all --timeout=180s</code>.</td></tr>
+    <tr><td>Pod <code>Pending</code> com <i>Insufficient cpu</i> ou <i>Insufficient memory</i></td><td>Requests maiores que o espaço livre nos nós (pouca memória no WSL 2).</td><td><code>kubectl describe pod</code> (Events). Aumente a memória do WSL 2 (<code>.wslconfig</code>) ou reduza réplicas/requests.</td></tr>
+    <tr><td><code>ErrImagePull</code> / <code>ImagePullBackOff</code></td><td>Sem internet, proxy/VPN ou limite de downloads do Docker Hub.</td><td>Confira a rede. Alternativa: <code>docker pull nginx:1.27-alpine</code> no Windows e <code>kind load docker-image nginx:1.27-alpine --name desafio2</code> (Minikube: <code>minikube image load</code>).</td></tr>
+    <tr><td><code>CreateContainerConfigError</code>: <i>secret "backend-secret" not found</i> ou <i>couldn't find key</i></td><td>Secret ausente ou com chave diferente de <code>REDIS_PASSWORD</code>.</td><td><code>kubectl -n desafio2 get secret backend-secret -o yaml</code> e reaplique o <code>03-secret-backend.yaml</code>.</td></tr>
+    <tr><td>Frontend <code>0/1 Running</code> (nunca fica pronto)</td><td>Readiness falhando: ConfigMap com outro nome ou <code>index.html</code> ausente (404).</td><td><code>kubectl -n desafio2 describe pod &lt;pod&gt;</code> mostra <i>Readiness probe failed: HTTP probe failed with statuscode: 404</i>. Confira T5.</td></tr>
+    <tr><td>Frontend em <code>CrashLoopBackOff</code></td><td>Erro de sintaxe no <code>default.conf</code> (após editar o ConfigMap).</td><td><code>kubectl -n desafio2 logs &lt;pod&gt; --previous</code> mostra a linha do erro (<i>emerg</i>). Corrija e reaplique.</td></tr>
+    <tr><td>Log do NGINX: <i>can not modify /etc/nginx/conf.d/default.conf (read-only file system?)</i></td><td>Script de inicialização da imagem tentando ajustar o arquivo, que vem do ConfigMap somente leitura.</td><td>Esperado e inofensivo: a configuração do ConfigMap é usada como está.</td></tr>
+    <tr><td><code>localhost:8080</code> não abre (KIND)</td><td>Cluster criado sem o <code>kind-config.yaml</code> (sem <code>extraPortMappings</code>) ou Service sem o <code>nodePort: 30080</code>.</td><td><code>docker port desafio2-control-plane</code> deve listar <code>30080/tcp -&gt; 127.0.0.1:8080</code>. Se não listar, recrie o cluster com o arquivo.</td></tr>
+    <tr><td>Minikube: a URL do <code>minikube service</code> para de responder</td><td>A janela do túnel foi fechada.</td><td>Deixe a janela aberta. A porta muda a cada execução: copie a nova URL para <code>$url</code>.</td></tr>
+    <tr><td>Minikube: <i>Requested memory allocation ... is more than your system limit</i> / <code>RSRC_INSUFFICIENT</code></td><td>Memória do Docker Desktop (WSL 2) insuficiente para 3 nós.</td><td>Use <code>--memory=1900</code>, encerre o KIND antes ou aumente a memória no <code>.wslconfig</code> + <code>wsl --shutdown</code>.</td></tr>
+    <tr><td><code>nc: bad address 'backend.desafio2...'</code> ou nslookup sem resposta</td><td>CoreDNS fora do ar ou Service com outro nome/namespace.</td><td><code>kubectl -n kube-system get pods -l k8s-app=kube-dns</code> e <code>kubectl -n desafio2 get svc backend</code>.</td></tr>
+    <tr><td><code>nc: not found</code> no T9</td><td>Imagem do frontend trocada por uma sem BusyBox <code>nc</code>.</td><td>Use um pod temporário: <code>kubectl -n desafio2 run cli --rm -it --restart=Never --image=redis:7.4-alpine -- redis-cli -h backend -a desafio2-lab-senha ping</code>.</td></tr>
+    <tr><td><code>NOAUTH Authentication required</code></td><td>Comando enviado ao Redis sem senha.</td><td>Esperado no T7 (prova de que a senha é exigida). Use <code>-a $REDIS_PASSWORD</code>.</td></tr>
+    <tr><td>Drain: <i>cannot delete Pods with local storage</i></td><td>Pod do Redis usa <code>emptyDir</code>.</td><td>Acrescente <code>--delete-emptydir-data</code>.</td></tr>
+    <tr><td>Drain: <i>Cannot evict pod as it would violate the pod's disruption budget</i></td><td>O PDB está segurando o despejo até um pod novo ficar pronto.</td><td>Esperado: o drain tenta de novo a cada 5 s. Se travar, confira se há outro nó agendável (<code>kubectl get nodes</code>).</td></tr>
+    <tr><td>Pods não voltam para o nó após <code>uncordon</code> / <code>docker start</code></td><td>O Kubernetes não rebalanceia pods já em execução.</td><td><code>kubectl -n desafio2 rollout restart deployment/frontend</code>.</td></tr>
+    <tr><td>Worker não volta após <code>docker start</code></td><td>Estado do nó inconsistente após a parada.</td><td><code>kind delete cluster --name desafio2</code> e refaça K1 e K3 (cerca de 2 minutos).</td></tr>
+    <tr><td>Monitor do K7 só mostra <i>FALHA ... HttpClient.Timeout of 2 seconds elapsing</i></td><td><code>$url</code> com <code>localhost</code>: o PowerShell tenta antes o IPv6 (<code>::1</code>), onde o KIND não publica a porta, e o Windows leva ~2 s para desistir.</td><td>Use <code>$url = "http://127.0.0.1:8080"</code>. Confira: <code>curl.exe -s -o NUL -w "%{http_code}" http://127.0.0.1:8080</code> deve dar <code>200</code>.</td></tr>
+    <tr><td><code>kubectl top</code>: <i>error: Metrics API not available</i></td><td>O metrics-server acabou de ser ativado e ainda não fez as primeiras coletas (o pod não está Ready).</td><td>Aguarde com <code>kubectl wait --for=condition=Available apiservice/v1beta1.metrics.k8s.io --timeout=180s</code> e repita. Se persistir: <code>kubectl -n kube-system logs deploy/metrics-server</code>.</td></tr>
+    <tr><td><code>curl</code> pede parâmetros como <i>Uri</i> ou ignora <code>-s</code></td><td>No PowerShell 5.1, <code>curl</code> é apelido de <code>Invoke-WebRequest</code>.</td><td>Use <code>curl.exe</code>.</td></tr>
+    <tr><td><code>custom-columns</code> ou <code>jsonpath</code> com erro de sintaxe</td><td>O PowerShell interpretou vírgulas ou chaves do argumento.</td><td>Coloque o argumento entre aspas simples, como neste guia.</td></tr>
+  </tbody>
+</table>
+
+<!-- ====================================================== 9 -->
+<h2>9. Conceitos importantes</h2>
+<table class="kv">
+  <thead><tr><th>Conceito</th><th>Resumo</th></tr></thead>
+  <tbody>
+    <tr><td>Control-plane e worker</td><td>O control-plane decide (API server, etcd, scheduler, controllers); os workers executam os pods (kubelet, kube-proxy, runtime de containers).</td></tr>
+    <tr><td>KIND</td><td>Kubernetes in Docker: cada nó é um container com kubelet e containerd. Criado para testar o próprio Kubernetes; ótimo para multi-nó e CI.</td></tr>
+    <tr><td>Minikube</td><td>Cluster local voltado a aprendizado e desenvolvimento, com drivers (docker, hyperv) e addons prontos.</td></tr>
+    <tr><td>Contexto (kubeconfig)</td><td>Combinação de cluster, usuário e namespace que o kubectl usa. Cada ferramenta cria o seu; troque com <code>use-context</code>.</td></tr>
+    <tr><td>Namespace</td><td>Divisão lógica do cluster para organizar e isolar objetos.</td></tr>
+    <tr><td>Pod</td><td>Menor unidade do Kubernetes: um ou mais containers que compartilham rede e volumes. É descartável.</td></tr>
+    <tr><td>Deployment e ReplicaSet</td><td>O Deployment declara o estado desejado (imagem, réplicas, estratégia); o ReplicaSet mantém o número de pods; o rolling update troca versões aos poucos.</td></tr>
+    <tr><td>Service ClusterIP</td><td>IP virtual estável e nome DNS para um grupo de pods (selecionados por rótulo), visível só dentro do cluster.</td></tr>
+    <tr><td>Service NodePort</td><td>Além do ClusterIP, abre uma porta fixa (30000 a 32767) em todos os nós. No KIND, o <code>extraPortMappings</code> leva essa porta ao Windows.</td></tr>
+    <tr><td>DNS do cluster (CoreDNS)</td><td>Resolve <code>&lt;service&gt;.&lt;namespace&gt;.svc.cluster.local</code>; dentro do mesmo namespace basta <code>&lt;service&gt;</code>.</td></tr>
+    <tr><td>EndpointSlice</td><td>Lista dos IPs dos pods prontos atrás de um Service; a readiness probe decide quem entra.</td></tr>
+    <tr><td>ConfigMap</td><td>Configuração não sensível, entregue como variáveis ou arquivos (volume).</td></tr>
+    <tr><td>Secret</td><td>Dado sensível entregue como variável ou arquivo. Base64 por padrão: proteja com RBAC, criptografia do etcd e cofres externos.</td></tr>
+    <tr><td>Requests, limits e QoS</td><td>Requests reservam recurso no agendamento; limits impõem teto. A combinação define a classe QoS (Guaranteed, Burstable, BestEffort), usada na ordem de despejo.</td></tr>
+    <tr><td>Liveness, readiness (e startup) probes</td><td>Readiness controla o tráfego; liveness reinicia o container; startup protege aplicações de inicialização lenta.</td></tr>
+    <tr><td>Taint e toleration</td><td>Taints afastam pods de um nó (o control-plane do KIND tem um); tolerations permitem exceções.</td></tr>
+    <tr><td>Topology spread e PDB</td><td>O spread distribui réplicas entre nós; o PodDisruptionBudget limita quantas podem sair ao mesmo tempo em manutenções.</td></tr>
+    <tr><td>Drain e cordon</td><td>Cordon impede novos pods no nó; drain faz cordon e despeja os pods existentes, respeitando os PDBs.</td></tr>
+    <tr><td>Ingress e Gateway API</td><td>Roteamento HTTP de entrada (por host e caminho) para Services, através de um controller. A Gateway API é a evolução do Ingress.</td></tr>
+  </tbody>
+</table>
+
+<!-- ====================================================== 10 -->
+<h2>10. Referências</h2>
+<table>
+  <thead><tr><th style="width:36%">Assunto</th><th>Link</th></tr></thead>
+  <tbody>
+    <tr><td>KIND: início rápido e configuração</td><td>https://kind.sigs.k8s.io/docs/user/quick-start/</td></tr>
+    <tr><td>KIND: Ingress</td><td>https://kind.sigs.k8s.io/docs/user/ingress/</td></tr>
+    <tr><td>Minikube: início</td><td>https://minikube.sigs.k8s.io/docs/start/</td></tr>
+    <tr><td>Minikube: multi-nó</td><td>https://minikube.sigs.k8s.io/docs/tutorials/multi_node/</td></tr>
+    <tr><td>Minikube: acesso a aplicações</td><td>https://minikube.sigs.k8s.io/docs/handbook/accessing/</td></tr>
+    <tr><td>kubectl: referência rápida</td><td>https://kubernetes.io/docs/reference/kubectl/quick-reference/</td></tr>
+    <tr><td>Deployments</td><td>https://kubernetes.io/docs/concepts/workloads/controllers/deployment/</td></tr>
+    <tr><td>Services e DNS</td><td>https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/</td></tr>
+    <tr><td>ConfigMaps</td><td>https://kubernetes.io/docs/concepts/configuration/configmap/</td></tr>
+    <tr><td>Secrets e boas práticas</td><td>https://kubernetes.io/docs/concepts/security/secrets-good-practices/</td></tr>
+    <tr><td>Requests e limits</td><td>https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/</td></tr>
+    <tr><td>Probes</td><td>https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/</td></tr>
+    <tr><td>PodDisruptionBudget e drain</td><td>https://kubernetes.io/docs/tasks/run-application/configure-pdb/</td></tr>
+    <tr><td>Topology spread constraints</td><td>https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/</td></tr>
+    <tr><td>Pod Security Standards</td><td>https://kubernetes.io/docs/concepts/security/pod-security-standards/</td></tr>
+    <tr><td>Imagem oficial do NGINX</td><td>https://hub.docker.com/_/nginx</td></tr>
+    <tr><td>Imagem oficial do Redis</td><td>https://hub.docker.com/_/redis</td></tr>
+    <tr><td>Gateway API</td><td>https://gateway-api.sigs.k8s.io/</td></tr>
+  </tbody>
+</table>
+
+</body>
+</html>
