@@ -24,6 +24,7 @@ Cada fase possui as pastas **Desafios** (atividades de laboratório) e **TechCha
 | Fase-1 | [Desafio-4-AWS-CloudAWSPizza](<Fase-1 (Cultura DevOps, Cloud e Arquiteturas)/Desafios/Desafio-4-AWS-CloudAWSPizza/>) | Migração do sistema de pedidos de uma pizzaria para a AWS (Learner Lab): VPC, EC2, RDS MySQL privado, S3, IAM, Lambda e alarmes no CloudWatch, pelo Console. |
 | Fase-1 | [TechChallenge-ToggleMaster](<Fase-1 (Cultura DevOps, Cloud e Arquiteturas)/TechChallenge/TechChallenge-ToggleMaster/>) | Tech Challenge em grupo: MVP monolítico de feature flags (Flask + PostgreSQL) executado localmente e publicado manualmente na AWS (VPC, EC2, RDS privado, Security Groups), com 12-Factor App, custos e vídeo. |
 | Fase-2 | [Desafio-1-Docker-Meteora-Backend](<Fase-2 (Escalabilidade e Conteinerização)/Desafios/Desafio-1-Docker-Meteora-Backend/>) | Docker, Docker Compose e Dockerfile multi-stage para a API Meteora (NestJS, Prisma e PostgreSQL), com ambientes lab e prod separados. |
+| Fase-2 | [Desafio-2-Kubernetes-Basico](<Fase-2 (Escalabilidade e Conteinerização)/Desafios/Desafio-2-Kubernetes-Basico/>) | Cluster Kubernetes local multi-nó com KIND e Minikube: NGINX (3 réplicas) e Redis com ConfigMap, Secret, requests/limits, probes, Services e testes de resiliência. |
 
 ## Como navegar
 
